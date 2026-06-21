@@ -670,7 +670,7 @@ void CombatSys::StartBattle(bool sameEnc)
 	// Dice never rolled high enough, so choose a random *used* slot.
 	if (!eIndex)
 	{
-		eChoice = random_int(0, slots);
+		eChoice = random_int(0, slots - 1);
 		eIndex = encZone->enemies[eChoice];
 	}
 	// Sets eLevel internally

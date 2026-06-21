@@ -13,6 +13,11 @@ constexpr auto PARTYSIZE = 6;
 // */
 constexpr auto MAX_WILD = 16;
 
+constexpr auto START_ROOM = "Main";
+constexpr auto ERROR_ROOM = "INVALID";
+constexpr auto SAVES_ROOM = "SaveGame";
+constexpr auto LOADG_ROOM = "LoadGame";
+
 struct encounterData
 {
 	bool trainer = false;

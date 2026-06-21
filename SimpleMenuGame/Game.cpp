@@ -7,11 +7,6 @@
         to any future UI.
 //*/
 
-constexpr auto START_ROOM = "Main";
-constexpr auto ERROR_ROOM = "INVALID";
-constexpr auto SAVES_ROOM = "SaveGame";
-constexpr auto LOADG_ROOM = "LoadGame";
-
 constexpr auto CURRENCY_PFIX = "$";
 constexpr auto CURRENCY_SFIX = "";
 std::string Money(int money)

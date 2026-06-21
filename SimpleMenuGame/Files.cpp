@@ -542,11 +542,13 @@ bool Game::LoadGame()
         /* Clear Old Game*/
         ResetGame();
 
+        std::string loc = START_ROOM;
         if (doc.child("Location"))
         {
-            OldRoom = doc.child_value("Location");
-            SetRoom(OldRoom);
+            loc = doc.child_value("Location");
         }
+        OldRoom = loc;
+        SetRoom(OldRoom);
 
         if (doc.child("Money"))
         {

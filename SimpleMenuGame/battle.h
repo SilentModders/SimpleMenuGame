@@ -124,7 +124,7 @@ private:
 
 	void CalcStats(int index, int level);
 	void PrintHealth();
-	void StartBattle(bool sameEnc = false); // The flag is for trainer battles with more monsters.
+	bool StartBattle(bool sameEnc = false); // The flag is for trainer battles with more monsters.
 	void EndBattle();
 	void MoveAction(std::string mov);
 	void ResetEnemy();

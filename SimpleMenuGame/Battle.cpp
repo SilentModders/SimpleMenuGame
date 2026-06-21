@@ -47,11 +47,6 @@ std::string ColoredHp(int cur, int max)
 	return ColoredString(std::to_string(cur) + "/" + std::to_string(max), color);
 }
 
-/*
-	FIXME: Still need to store a persisten rival party so their IVs never change.
-	Or is is safe for them to vary between encounters?
-// */
-
 CombatSys::CombatSys(Game* gameObj)
 {
 	theGame = gameObj;
@@ -604,14 +599,14 @@ int CombatSys::GetLevel(int eChoice)
 	return eLevel;
 }
 
-void CombatSys::StartBattle(bool sameEnc)
+bool CombatSys::StartBattle(bool sameEnc)
 {
 	encZone = theGame->ReadEncounterZone(theGame->GetLastRoom());
 	if (!encZone)
 	{
 		std::cout << "There's no one to fight here." << std::endl;
 		EndBattle();
-		return;
+		return false;
 	}
 	trainerBattle = encZone->trainer;
 
@@ -744,10 +739,11 @@ void CombatSys::StartBattle(bool sameEnc)
 			/* This shouldn't happen. */
 			std::cout << "You have no party so you ran!" << std::endl;
 			EndBattle();
-			return;
+			return false;
 		}
 	}
 	PrintHealth();
+	return true;
 }
 
 void CombatSys::EndBattle()
@@ -774,6 +770,10 @@ void CombatSys::EndBattle()
 	{
 		participated[r] = false;
 	}
+	for (auto e = 0; e < PARTYSIZE; e++)
+	{
+		savedHP[e] = 0;
+	}
 }
 
 /* Process one turn in combat. Returns whether the battle is over. */
@@ -781,8 +781,7 @@ bool CombatSys::BattleTurn()
 {
 	if (!bStarted)
 	{
-		StartBattle();
-		bStarted = true;
+		bStarted = StartBattle();
 		return false;
 	}
 
@@ -1018,7 +1017,7 @@ bool CombatSys::BattleTurn()
 			std::cout << "You can't run from a trainer!" << std::endl;
 			return false;
 		}
-		std::cout << "You go away safely!" << std::endl;
+		std::cout << "You got away safely!" << std::endl;
 		EndBattle();
 		return true;
 	}

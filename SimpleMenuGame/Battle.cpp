@@ -633,41 +633,71 @@ bool CombatSys::StartBattle(bool sameEnc)
 		}
 	}
 
+	/* Choose a random encounter enemy */
 	auto eChoice = 0; // The baddie that we spawn
+
+	/* Make "bad rolls" high numbers */
+	int rand = 100 - random_int(1, 100);
+	/* How many chances beat the roll? */
+	bool attempt[MAX_WILD] = { false };
+
 	auto slots = 0; // How many slots did we try?
 	for (auto s = eMember; s < MAX_WILD; s++)
 	{
 		if (encZone->enemies[s])
 		{
 			eIndex = 0;
-			int chnce = *encZone->chance;
-			// BUGBUG: Rolling each wild change one-by-one makes each one less likely.
-			if (chnce)
+			int chance = *encZone->chance;
+			if (chance)
 			{
-				if (random_int(1, 100) <= chnce)
-				{
-					eIndex = encZone->enemies[s];
-				}
+				/*
+					Rolls "start" at 100 and go down so
+					the chance for this slot must be bigger.
+				// */
+				attempt[s] = chance > rand;
+				/* A bool for which to check as ties */
 			}
 			else
+			/* No random chance on this slot */
 			{
 				eIndex = encZone->enemies[s];
+				break;
 			}
 			slots++;
 		}
-		// Stop rolling if one won.
-		if (eIndex)
+	}
+
+	/* Check ties for the random roll */
+	int ties = 0;
+	for (auto t = 0; t < slots; t++)
+	{
+		if (attempt[t])
 		{
-			eChoice = s;
-			break;
+			/* This is how many ties there were for the roll. */
+			ties++;
 		}
 	}
-	// Dice never rolled high enough, so choose a random *used* slot.
+	if (ties)
+	{
+		int breaker = random_int(1, ties);
+		// That count skipped false values.
+		for (auto e = breaker; e < slots; e++)
+		{
+			if (attempt[e])
+			{
+				eIndex = encZone->enemies[e];
+				break;
+			}
+		}
+	}
+
+	// Failsafe: Choose a random slot from those tried.
 	if (!eIndex)
 	{
 		eChoice = random_int(0, slots - 1);
 		eIndex = encZone->enemies[eChoice];
 	}
+
 	// Sets eLevel internally
 	GetLevel(eChoice);
 

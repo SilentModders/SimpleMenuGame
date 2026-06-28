@@ -867,49 +867,93 @@ bool CombatSys::BattleTurn()
 		combatTurn = true;
 		if ((theGame->GetChoice() == "BAG") && (!midMove[0]))
 		{
+			/* Use of the item counts as your move for this turn. */
+			bool battleuse = false;
+
 			std::string choice = "";
-			std::cout << "Use Which item?" << std::endl;
-			// TODO: LIST
+			std::cout << "Use Which item? (Use LIST to see your items.)" << std::endl;
 			std::getline(std::cin, choice);
 			toupper(choice);
-			// TODO: POTION
-			if (choice != "POKEBALL")
+
+			if (choice == "LIST")
 			{
+				theGame->ListInventory();
+				std::cout << std::endl;
 				return false;
 			}
-			if (theGame->RemoveInventoryItem("Pokeball"))
+
+			if (choice == "POTION")
 			{
-				if (trainerBattle)
+				int dif = std::clamp(totalPhp - pHp, 0, 20);
+				if (dif > 0)
 				{
-					std::cout << "You can't use that right now!" << std::endl;
+					if (theGame->RemoveInventoryItem("POTION"))
+					{
+						battleuse = true;
+						std::cout << "You used a potion and " << partyMember->GetNickname() << " recovered " << dif << " hit points!" << std::endl;
+						pHp += dif;
+					}
+					else
+					{
+						std::cout << "You don't have any!" << std::endl;
+						return false;
+					}
+				}
+				else
+				{
+					std::cout << "Your " << partyMember->GetNickname() << " is already at full health!" << std::endl;
 					return false;
 				}
-				std::cout << "You threw a pokéball." << std::endl;
-				std::cout << "..." << std::endl;
-				theGame->Pause();
-				if (random_int(1, 100) < eParty[0]->GetCatchRate())
-				{
-					std::cout << "It broke free!" << std::endl;
-					return false;
-				}
-				std::cout << "You caught " << eParty[0]->GetName() << "!" << std::endl;
-				if (AUTOHEAL)
-				{
-					eHp = totalEhp;
-				}
-				theGame->AddPartyMemberFull(eParty[0], eHp);
-				EndBattle();
-				return true;
 			}
-			else
+
+			if (choice == "POKEBALL")
 			{
-				std::cout << "You don't have any!" << std::endl;
+				if (theGame->RemoveInventoryItem("Pokeball"))
+				{
+					if (trainerBattle)
+					{
+						std::cout << "You can't capture someone else's pokémon!" << std::endl;
+						return false;
+					}
+					std::cout << "You threw a pokéball." << std::endl;
+					std::cout << "..." << std::endl;
+					theGame->Pause();
+					if (random_int(1, 100) < eParty[0]->GetCatchRate())
+					{
+						std::cout << "It broke free!" << std::endl;
+						return false;
+					}
+					std::cout << "You caught " << eParty[0]->GetName() << "!" << std::endl;
+					if (AUTOHEAL)
+					{
+						eHp = totalEhp;
+					}
+					theGame->AddPartyMemberFull(eParty[0], eHp);
+					EndBattle();
+					return true;
+				}
+				else
+				{
+					std::cout << "You don't have any!" << std::endl;
+					return false;
+				}
+			}
+
+			// Invalid words should land here.
+			if (!battleuse)
+			{
+				if (theGame->FindInventoryItem(choice))
+				{
+					std::cout << "You can't use that during battle!" << std::endl;
+				}
 				return false;
 			}
 		}
+
+		std::string choice = "";
 		if (theGame->GetChoice() == "ATTACK")
 		{
-			std::string choice = "";
+			usablePP = 0;
 
 			if (!midMove[0])
 			{

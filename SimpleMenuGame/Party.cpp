@@ -1,5 +1,6 @@
 #include "text.h"
 #include <math.h>
+#include <iomanip>
 #include "party.h"
 #include "game.h"
 #include "battle.h"
@@ -31,7 +32,13 @@ PartyMember::PartyMember(Game* mygame)
 	curXp = 0;
 	myLevel = hitP = totalHP = 1;
 	for (auto s = 0; s < NUM_STATS; s++)
+	{
 		iv[s] = ev[s] = 0;
+	}
+	for (auto p = 0; p < MOVE_MEM; p++)
+	{
+		pp[p] = 0;
+	}
 }
 
 bool PartyMember::PrintSummary()
@@ -47,9 +54,40 @@ bool PartyMember::PrintSummary()
 		std::cout << " (" << GetName() << ")";
 	}
 	std::cout << std::endl;
+	std::cout << "#" << std::setfill('0') << std::setw(3) << GetIdNum() << std::endl;
 
 	std::cout << "Level " << GetLevel() << std::endl;
 	std::cout << "HP: " << hitP << "/" << totalHP << std::endl;
+	std::cout << "XP: " << GetExperience() << " (" << XpForLevel(GetLevel() + 1, GetXpCurve())
+		<< " for level " << GetLevel() + 1 << ")" << std::endl;
+
+	std::cout << "Type: " << GetTypeName(GetType());
+	if(GetType(false) != Types::NORMAL)
+	{
+		std::cout << ", " << GetTypeName(GetType(false));
+	}
+	std::cout << std::endl;
+
+	std::cout << "Stats:" << std::endl;
+	std::cout << "Health: " << GetStat(HEALTH) << std::endl;
+	std::cout << "Attack: " << GetStat(ATTACK_STAT) << std::endl;
+	std::cout << "Defense: " << GetStat(DEFENSE) << std::endl;
+	std::cout << "Sp.Attack: " << GetStat(SATTACK) << std::endl;
+	std::cout << "Sp.Defense: " << GetStat(SDEFENSE) << std::endl;
+	std::cout << "Speed: " << GetStat(SPEED) << std::endl;
+
+	std::cout << "Moves:" << std::endl;
+	for (auto m = 0; m < MOVE_MEM; m++)
+	{
+		if (MoveName(m) != "")
+		{
+			std::cout << MoveName(m)
+				<< " (" << GetPP(m) << "/"
+				<< myGame->GetCombatSys()->MovesByName(MoveName(m))->GetPP()
+				<< ")" << std::endl;
+		}
+	}
+
 	std::cout << std::endl;
 	return true;
 }
@@ -152,6 +190,25 @@ int PartyMember::GetLevel()
 int PartyMember::GetExperience()
 {
 	return curXp;
+}
+
+int PartyMember::GetPP(int m)
+{
+	if ((m >= 0) && (m < MOVE_MEM))
+	{
+		if (MoveName(m) != "")
+		{
+			return pp[m];
+		}
+	}
+	return 0;
+}
+
+void PartyMember::SetPP(int m, int p)
+{
+	std::clamp(m, 0, MOVE_MEM);
+	std::clamp(p, 0, myGame->GetCombatSys()->MovesByName(MoveName(m))->GetPP());
+	pp[m] = p;
 }
 
 int PartyMember::XpForLevel(int level, int curve)
@@ -294,9 +351,21 @@ bool PartyMember::SetBaseType(int idx)
 	if (!created)
 	{
 		std::map<std::string, int> mMap = basetype->GetAllMoves();
+		auto idx = 0;
 		for (auto&& item : mMap)
 		{
-			AddMove(item.first, item.second);
+			if (AddMove(item.first, item.second))
+			{
+				/*
+					The loop lists all moves.
+					idx mod 4 will get the right
+					move for this partymember
+					so the PP can be set.
+				// */
+				idx %= 4;
+				pp[idx] = myGame->GetCombatSys()->MovesByName(item.first)->GetPP();
+				idx++;
+			}
 		}
 		created = true;
 	}
@@ -309,7 +378,7 @@ void PartyMember::CalcStats()
 	// Base Stats
 	int base[NUM_STATS] = { 0 };
 	base[HEALTH]  = GetBaseHealth();
-	base[ATTACK_STAT]  = GetBaseAttack();
+	base[ATTACK_STAT] = GetBaseAttack();
 	base[DEFENSE] = GetBaseDefense();
 	base[SATTACK] = GetBaseSpAtk();
 	base[SDEFENSE]= GetBaseSpDef();
@@ -341,6 +410,10 @@ void PartyMember::SetHP(int hp)
 
 void PartyMember::Heal()
 {
+	for (auto p = 0; p < MOVE_MEM; p++)
+	{
+		pp[p] = myGame->GetCombatSys()->MovesByName(MoveName(p))->GetPP();
+	}
 	hitP = totalHP;
 	ClearDebuffs();
 }

@@ -17,6 +17,7 @@ constexpr auto START_ROOM = "Main";
 constexpr auto ERROR_ROOM = "INVALID";
 constexpr auto SAVES_ROOM = "SaveGame";
 constexpr auto LOADG_ROOM = "LoadGame";
+constexpr auto PARTY_ROOM = "PARTY";
 
 struct encounterData
 {
@@ -84,6 +85,18 @@ public:
 	/* Add an item to the inventory. */
 	bool AddInventoryItem(std::string item, int count = 1);
 	bool RemoveInventoryItem(std::string item, int count = 1);
+
+	/* Check the Inventory. */
+	bool FindInventoryItem(std::string key);
+
+	/* List the Inventory. */
+	bool ListInventory();
+
+	/* List Game Variables */
+	bool ListVariables();
+
+	/* List Game Variables */
+	bool PartySummary();
 
 private:
 	/* Alternate Main File */
@@ -156,15 +169,6 @@ private:
 
 	/* Check the existance of a game var. */
 	bool FindGameVar(std::string key);
-
-	/* Check the Inventory. */
-	bool FindInventoryItem(std::string key);
-
-	/* List the Inventory. */
-	bool ListInventory();
-
-	/* List Game Variables */
-	bool ListVariables();
 
 	/* Perform Room actions. */
 	bool RoomFunc(std::string key);

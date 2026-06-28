@@ -57,6 +57,7 @@ CombatSys::CombatSys(Game* gameObj)
 		eMvCount =
 		pMvCount =
 		eLevel =
+		usablePP =
 		ePartySz = 0;
 	totalEhp = totalPhp =
 		eHp = pHp = 10;
@@ -790,6 +791,11 @@ void CombatSys::EndBattle()
 		}
 		else
 		{
+			// Healing
+			for (auto m = 0; m < MOVE_MEM; m++)
+			{
+				partyMember->SetPP(m, MovesByName(pMoves[m])->GetPP());
+			}
 			partyMember->ClearDebuffs();
 		}
 	}
@@ -962,35 +968,59 @@ bool CombatSys::BattleTurn()
 				{
 					if (pMoves[v] != "")
 					{
-						std::cout << pMoves[v] << std::endl;
+						std::cout << pMoves[v];
+						if (pMoves[v] != "DISABLED")
+						{
+							std::cout << " (" << partyMember->GetPP(v) << "/" << MovesByName(pMoves[v])->GetPP() << ")";
+							usablePP += partyMember->GetPP(v);
+						}
+						std::cout << std::endl;
 					}
 				}
 
-				std::cout << "Attack with which move?" << std::endl;
-				std::getline(std::cin, choice);
-				if (choice == "")
+				if(usablePP > 0)
 				{
-					return false;
-				}
-				toupper(choice);
-				if (choice == "DISABLED")
-				{
-					return false;
-				}
-
-				for (auto m = 0; m < MOVE_MEM; m++)
-				{
-					std::string pMove = pMoves[m];
-					toupper(pMove);
-					if (pMove == choice)
+					std::cout << "Attack with which move?" << std::endl;
+					std::getline(std::cin, choice);
+					if (choice == "")
 					{
-						pChoice = m;
-						pAttack = true;
+						return false;
+					}
+					toupper(choice);
+					if (choice == "DISABLED")
+					{
+						return false;
+					}
+
+					for (auto m = 0; m < MOVE_MEM; m++)
+					{
+						std::string pMove = pMoves[m];
+						toupper(pMove);
+						if (pMove == choice)
+						{
+							if (partyMember->GetPP(m) > 0)
+							{
+								pChoice = m;
+								pAttack = true;
+								choice = pMoves[pChoice];
+								partyMember->SetPP(m, partyMember->GetPP(m) - 1);
+							}
+							else
+							{
+								std::cout << "There is no PP left for this move!" << std::endl;
+							}
+						}
+					}
+					if (!pAttack)
+					{
+						return false;
 					}
 				}
-				if (!pAttack)
+				else // No PP, use Struggle
 				{
-					return false;
+					std::cout << partyMember->GetNickname() << " has no moves left!" << std::endl;
+					choice = "Struggle";
+					pAttack = true;
 				}
 			}
 		}
@@ -1022,10 +1052,10 @@ bool CombatSys::BattleTurn()
 			If only one monster is using Quick Attack,
 			pFirst will equal whether that monster was the player's.
 		// */
-		if ((MovesByName(pMoves[pChoice])->GetEffect() == QUICK) !=
+		if ((MovesByName(choice)->GetEffect() == QUICK) !=
 			(MovesByName(eMoves[eChoice])->GetEffect() == QUICK))
 		{
-			pFirst = MovesByName(pMoves[pChoice])->GetEffect() == QUICK;
+			pFirst = MovesByName(choice)->GetEffect() == QUICK;
 		}
 
 		/* Player's move when they go first. */
@@ -1038,7 +1068,7 @@ bool CombatSys::BattleTurn()
 			}
 			else
 			{
-				MoveAction(pMoves[pChoice]);
+				MoveAction(choice);
 			}
 		}
 
@@ -1065,7 +1095,7 @@ bool CombatSys::BattleTurn()
 			}
 			else
 			{
-				MoveAction(pMoves[pChoice]);
+				MoveAction(choice);
 			}
 		}
 

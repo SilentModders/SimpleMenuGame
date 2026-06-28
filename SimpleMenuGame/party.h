@@ -23,6 +23,7 @@ public:
 	int GetTotalHP();
 	int GetLevel();
 	int GetExperience();
+	int GetPP(int m = 0);
 
 	int XpForLevel(int level, int curve);
 
@@ -34,6 +35,8 @@ public:
 		int healthIV, int attackIV, int defenseIV, int spAttackIV, int spDefenseIV, int speedIV);
 
 	bool PrintSummary();
+
+	void SetPP(int m = 0, int p = 0);
 
 	void SetHP(int hp = 0);
 	void Heal();
@@ -56,6 +59,8 @@ private:
 	int myLevel; // Level
 	int hitP, totalHP; // HP
 	int curXp; // Experience
+
+	int pp[MOVE_MEM];
 
 	std::string nickname;
 

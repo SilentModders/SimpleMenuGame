@@ -26,6 +26,9 @@ public:
 	bool ReadFile(std::string file);
 	bool ReadMoveFile(std::string file);
 	Enemy* EnemyFromIndex(int index = 0);
+
+	Move* MovesByName(std::string mv);
+
 private:
 	bool Transform(); // For the Transform move. Currently cannot fail.
 	int eLevel;
@@ -100,6 +103,12 @@ private:
 	/* Saved Enemy HP (for switching) */
 	int savedHP[PARTYSIZE];
 
+	/*
+		All of the player's available PP.
+		Totalled so Struggle can be used.
+	// */
+	int usablePP;
+
 	int sCoins; // Scattered coins
 
 	/*
@@ -128,6 +137,4 @@ private:
 	void EndBattle();
 	void MoveAction(std::string mov);
 	void ResetEnemy();
-
-	Move* MovesByName(std::string mv);
 };

@@ -168,6 +168,7 @@ bool Game::Setup()
     /* This room is meant to be customized. */
     AddRoom("Summary", "This game is running under the Simple Menu Game engine.", true);
     AddRoom(SAVES_ROOM, "This game has been saved!");
+    AddRoom(PARTY_ROOM, "It's dangerous to go alone! Take a party.");
     AddRoom(LOADG_ROOM, "Moved to saved room."); // This will not be seen.
     /* These default choices can be found in Game::ReadFile() from Files.cpp */
 
@@ -186,6 +187,7 @@ void Game::Pause(int time)
 /* Setup the initial player state. */
 void Game::InitPlayer()
 {
+    AddMoney(3000);
 }
 
 PartyMember* Game::GetPartyMember(int index)
@@ -328,7 +330,18 @@ bool Game::FindInventoryItem(std::string key)
 /* List the Inventory. */
 bool Game::ListInventory()
 {
-    return ListMapKeys(&Inventory);
+    bool items = false;
+    for(std::map<std::string, int>::iterator it = Inventory.begin(); it != Inventory.end(); ++it)
+    {
+        std::cout << it->first;
+        std::cout << " x" << it->second << std::endl;
+        items = true;
+    }
+    if (!items)
+    {
+        std::cout << "You're not carrying anything!" << std::endl;
+    }
+    return items;
 }
 
 /* Add an item to the inventory. */
@@ -363,11 +376,16 @@ bool Game::ListVariables()
     return ListMapKeys(&Vars);
 }
 
-/* Sets a game variable when specified by the room. */
+/* Perform Room actions. */
 bool Game::RoomFunc(std::string key)
 {
     if (key == "Battle")
         return !combatSys->BattleTurn();
+
+    if (key == PARTY_ROOM)
+    {
+        return PartySummary();
+    }
 
     if (key == SAVES_ROOM)
     {
@@ -431,4 +449,16 @@ bool Game::AutoRoom(std::string key)
         return true;
     }
     return false;
+}
+
+bool Game::PartySummary()
+{
+    if (pPartySize)
+    {
+        for (auto p = 0; p < pPartySize; p++)
+        {
+            party[p]->PrintSummary();
+        }
+    }
+    return pPartySize;
 }

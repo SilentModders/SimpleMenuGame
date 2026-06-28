@@ -204,6 +204,7 @@ bool Game::ReadFile(bool firstBoot)
         AddChoice("SUMMARY", "Summary");
         AddChoice("RESTART", "RESTART");
         AddChoice("FLASK", "YE FLASK");
+        AddChoice("PARTY", "PARTY");
         AddChoice("LOAD", "LoadGame");
         if (Room != "GameOver")
         {
@@ -516,7 +517,7 @@ bool Game::SaveGame()
                 {
                     pugi::xml_node mvchild = mvroot.append_child("Move");
                     mvchild.text().set(party[p]->MoveName(m).c_str());
-                    // NYI: mvchild.append_attribute("pp") = 
+                    mvchild.append_attribute("pp") = party[p]->GetPP(m);
                 }
 	        }
         }
@@ -726,11 +727,11 @@ bool Game::LoadGame()
                     {
                         pm->SetMove("", mc);
                         pm->SetMove(xmove.text().as_string(), mc);
-                        // NYI: PP
+                        pm->SetPP(mc, xmove.attribute("pp").as_int());
                         mc++;
                     }
                 }
-                int npm = AddPartyMemberFull(pm, new_hp);
+                AddPartyMemberFull(pm, new_hp);
             }
         }
     }

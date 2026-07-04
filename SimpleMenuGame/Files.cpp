@@ -352,6 +352,9 @@ bool Game::ReadEncounterFile(std::string file)
             /* Is this a trainer encounter? */
             curArea.trainer = area.child("trainer");
 
+            /* Custom GameOver for this encounter? */
+            curArea.blackout = area.attribute("blackout").as_string("GameOver");
+
             /* Read all the "enemy" tags in the area. */
             auto e = 0;
             for (pugi::xml_node enemy = area.child("enemy"); enemy; enemy = enemy.next_sibling("enemy"))

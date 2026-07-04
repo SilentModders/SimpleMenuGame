@@ -1224,10 +1224,15 @@ bool CombatSys::BattleTurn()
 
 			if (!FindPartyMember())
 			{
-				std::cout << "You lost!" << std::endl;
 				EndBattle();
-				// TODO: Blackout
-				theGame->SetRoom("GameOver");
+				/* Don't take money in a custom blackout screen. */
+				std::string blackout = encZone->blackout;
+				if (blackout != "GameOver")
+				{
+					// Remove half the player's money.
+					theGame->AddMoney(theGame->GetMoney() / 2 * -1);
+				}
+				theGame->SetRoom(blackout);
 				return true;
 			}
 		}

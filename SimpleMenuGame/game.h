@@ -28,6 +28,7 @@ struct encounterData
 	int maxLv[MAX_WILD]  = { 5 };
 	int randType[MAX_WILD]={ 0 };
 	std::string offset[MAX_WILD] = { "" };
+	std::string blackout = "GameOver";
 };
 
 std::string Money(int money);
@@ -72,11 +73,13 @@ public:
 
 	/* Get Party Members. Empty slots are nullptr. */
 	PartyMember* GetPartyMember(int index = 0);
-	int AddPartyMember(int basetype, int level, int Hp);
-	int AddPartyMemberFull(PartyMember* member, int Hp);
+	int AddPartyMember(int basetype, int level, int Hp = 0);
+	int AddPartyMemberFull(PartyMember* member, int Hp = 0);
 	int GetPartySize() { return pPartySize; }
 
 	int AddMoney(int money);
+
+	int GetMoney();
 
 	CombatSys* GetCombatSys();
 

@@ -84,6 +84,11 @@ std::string Game::GetLastRoom()
     return OldRoom;
 }
 
+int Game::GetMoney()
+{
+    return pMoney;
+}
+
 void Game::ResetGame()
 {
     for (auto pk = 0; pk < PARTYSIZE; pk++)
@@ -432,6 +437,25 @@ bool Game::RoomFunc(std::string key)
 /* Get the room's text. */
 std::string Game::RoomText(std::string key)
 {
+    /* Check for a location variable */
+    if (key[0] == '$')
+    {
+        // Trim leading $
+        key = key.substr(1, key.length() - 1);
+        // Trim trailing $
+        if (key[key.length() - 1] == '$')
+        {
+            key = key.substr(0, key.length() - 1);
+        }
+
+        /* Search for variable */
+        if (FindGameVar(key))
+        {
+            key = LoadString(LoadGameVar(key, true), key);
+        }
+        SetRoom(key);
+    }
+
     if (roomMap.find(key) != roomMap.end())
     {
         RoomFunc(key);

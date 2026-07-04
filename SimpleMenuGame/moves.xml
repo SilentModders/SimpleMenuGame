@@ -1201,5 +1201,6 @@
 	<name>Struggle</name>
 	<type>Normal</type>
 	<power>50</power>
+	<accuracy>100</accuracy>
 	<effect>Recoil</effect>
 </move>

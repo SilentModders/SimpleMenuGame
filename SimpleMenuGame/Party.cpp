@@ -300,7 +300,7 @@ bool PartyMember::Create(int basetype, int level, int healthIV, int attackIV, in
 {
 	if (!SetBaseType(basetype))
 		return false;
-	
+
 	nickname = GetName();
 
 	myLevel = std::clamp(level, 1, MAX_LEVEL);
@@ -315,7 +315,7 @@ bool PartyMember::Create(int basetype, int level, int healthIV, int attackIV, in
 
 	CalcStats();
 	hitP = totalHP;
-	
+
 	BuildMoveList(level);
 
 	return true;

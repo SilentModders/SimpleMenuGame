@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "text.h"
 
 enum class Types
 {
@@ -41,6 +42,8 @@ bool SpecialType(Types mType = Types::NORMAL);
 
 std::string GetTypeName(Types typ = Types::NORMAL);
 Types TypeFromName(std::string nme = "Normal");
+
+Color TypeColor(Types ty = Types::NORMAL);
 
 const float IMMUNE = 0; // Doesn't effect
 const float UNEFTV = 0.5f; // Not very effective

@@ -159,11 +159,27 @@ bool Game::ReadFile(bool firstBoot)
                             LoadString(room.child("variable").attribute("op").value(), "SET"));
                 }
 
+                /* Check whether the room sets a variable via input. */
+                if (room.child("capture"))
+                {
+                    if (room.child("capture").attribute("var").value())
+                    {
+                        AddRoomCapture(room.attribute("name").value(),
+                            room.child("capture").attribute("var").value());
+                    }
+                }
+
                 /* Find out if this room gives items. */
-                // TODO: Item removal
                 if (room.child("inventory"))
                     AddInventoryItem(room.child("inventory").attribute("name").value(),
                         atoi(LoadString(room.child_value("inventory"), "1").c_str()));
+
+                /* Find out if this room gives party members. */
+                if (room.child("party"))
+                {
+                    AddPartyMember(atoi(LoadString(room.child_value("party"), "1").c_str()),
+                        atoi(LoadString(room.child("party").attribute("level").value(), "1").c_str()));
+                }
 
                 /* This room heals. */
                 if (room.child("heal"))
@@ -198,17 +214,21 @@ bool Game::ReadFile(bool firstBoot)
                             AddChoice(option.child_value(), option.attribute("room").value());
                     }
             }
-        /* These options are always available. */
-        AddChoice("BACK", GetLastRoom());
-        AddChoice("HELP", "Help");
-        AddChoice("SUMMARY", "Summary");
-        AddChoice("RESTART", "RESTART");
-        AddChoice("FLASK", "YE FLASK");
-        AddChoice("PARTY", "PARTY");
-        AddChoice("LOAD", "LoadGame");
-        if (Room != "GameOver")
+        /* These options are (almost) always available. */
+        if (Room != "Battle")
         {
-            AddChoice("SAVE", "SaveGame");
+            AddChoice("BACK", GetLastRoom());
+            AddChoice("HELP", "Help");
+            AddChoice("SUMMARY", "Summary");
+            AddChoice("RESTART", "RESTART");
+            AddChoice("FLASK", "YE FLASK");
+            AddChoice("PARTY", "PARTY");
+            AddChoice("BAG", "BAG");
+            AddChoice("LOAD", "LoadGame");
+            if (Room != "GameOver")
+            {
+                AddChoice("SAVE", "SaveGame");
+            }
         }
         /* These default rooms can be found in Game::Setup() from Game.cpp */
     }

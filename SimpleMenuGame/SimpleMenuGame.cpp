@@ -44,8 +44,8 @@ bool GameLoop(Game* gameObj)
         return true;
 
     std::getline(std::cin, choice);
-    toupper(choice);
     gameObj->SetChoice(choice);
+    toupper(choice);
     return (choice != "QUIT");
 }
 

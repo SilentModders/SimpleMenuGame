@@ -14,14 +14,81 @@
 
 <!-- This is the starting room. -->
 <location name="Main">
-	<description>You are standing in a small country town. This Pallet Town, where you live. Route 1 is to the NORTH and the ocean is to the SOUTH.
-OAK has a lab here. You can rest at HOME.</description>
+	<description>To begin, start a NEW game or LOAD a saved game.</description>
 	<options>
-		<option room="Route 1">NORTH</option>
+		<option room="Start">NEW</option>
+	</options>
+</location>
+<location name="Start">
+	<description>In the world which you are about to enter, you will embark on a grand adventure with you as the hero.
+Speak to people and check things whereever you go, be it towns, roads, or caves. Gather information and hints from every source.
+New paths will open to you by helping people in need, overcoming challenges, and solving mysteries.
+At times, you will be challenged by others and attacked by wild creatures. Be brave and keep pushing on.
+Through your adventure, we hope that you interact with all sorts of people and achieve personal growth. That is our biggest objective.
+Type NEXT to get started!</description>
+	<options>
+		<option room="Start2">NEXT</option>
+	</options>
+</location>
+<location name="Start2">
+	<description>This world is inhabited far and wide by creatures called pokémon!
+For some people, pokémon are pets. Others use them for battling.
+Let's begin with your name. What is it?</description>
+	<return />
+	<options>
+		<option room="StartName">BACK</option>
+	</options>
+</location>
+<location name="StartName">
+	<description>Enter a name or type NEXT if you want to be called $Player$.</description>
+	<capture var="Player" />
+	<options>
+		<option room="Start3">NEXT</option>
+	</options>
+</location>
+<location name="Start3">
+	<description>Right So your name is $Player$!
+The person living next door to you has been your friend and rival since you both were babies.
+What is their name?</description>
+	<return />
+	<options>
+		<option room="StartRival">BACK</option>
+	</options>
+</location>
+<location name="StartRival">
+	<description>Enter a name or type NEXT if you want your rival to be called $Rival$.</description>
+	<capture var="Rival" />
+	<options>
+		<option room="Start4">NEXT</option>
+	</options>
+</location>
+<location name="Start4">
+	<description>Their name is $Rival$!
+$Player$! Your very own Pokémon legend is about to unfold!
+A world of dreams and adventures with pokémon awaits! Let's go!</description>
+	<return />
+	<options>
+		<option room="Pallet">BACK</option>
+	</options>
+</location>
+<location name="Pallet">
+	<description>You are standing in a small country town. This Pallet Town, where you live. Route 1 is to the NORTH and the ocean is to the SOUTH.
+$Oak$ has a LAB here. You can rest at HOME.</description>
+	<options>
+		<option room="Rt1Block" prohibit="Started">NORTH</option>
+		<option room="Route 1" require="Started">NORTH</option>
 		<option room="Sea">SOUTH</option>
-		<option room="OAK">OAK</option>
+		<option room="OAK">LAB</option>
 		<option room="Home">HOME</option>
 		<option room="Daisy" prohibit="Daisy">DAISY</option>
+	</options>
+</location>
+<location name="OAK">
+	<!-- Words wrapped in $ symbols will be replaced with a matching value from the Variables XML. -->
+	<description>$Rival$: "$Oak$ isn't here right now, $Player$."</description>
+	<return />
+	<options>
+		<option room="Pallet">BACK</option>
 	</options>
 </location>
 <location name="Sea">
@@ -29,42 +96,13 @@ OAK has a lab here. You can rest at HOME.</description>
 	<!-- The return tag makes a room auto-exit. -->
 	<return />
 </location>
-<location name="OAK">
-	<!-- Words wrapped in $ symbols will be replaced with a matching value from the Variables XML. -->
-	<description>$Rival$: "OAK isn't here right now, $Player$."</description>
-	<return />
-	<options>
-		<!-- Overriding the game's "back" option while also
-			using return and a variable makes a branching scene. -->
-		<option room="OAKbattle" prohibit="BeatRival01">BACK</option>
-		<option room="Main" require="BeatRival01">BACK</option>
-	</options>
-</location>
-<location name="OAKbattle">
-	<!--
-		Notice that both descriptions and options can be toggled by
-		using a varible as a prerequisite or prohibitor.
-	-->
-	<description prohibit="BeatRival01">$Rival$: "Let's check out our pokémon!"</description>
-	<!-- TODO: The player can lose this battle and keep playing. -->
-	<description require="BeatRival01">$Rival$: "What? I picked the wrong pokémon!"</description>
-	<variable name="BeatRival01" />
-	<return />
-	<options>
-		<!-- The room "Battle" actually intiates combat.
-			The encounter file determines your opponent based on your location. -->
-		<option room="Battle" prohibit="BeatRival01">BACK</option>
-		<option room="Main" require="BeatRival01">BACK</option>
-	</options>
-	<heal />
-</location>
 <location name="Daisy"> <!-- Easter Egg -->
-	<description>Daisy: Silly $Player$! How could you use a map in a text-based game?</description>
+	<description>Daisy: "Silly $Player$! How could you use a map in a text-based game?"</description>
 	<variable name="Daisy" />
 	<return />
 	<options>
 		<option room="DAISY2" prohibit="Daisy">BACK</option>
-		<option room="Main" require="Daisy">BACK</option>
+		<option room="Pallet" require="Daisy">BACK</option>
 	</options>
 </location>
 <location name="DAISY2">
@@ -72,7 +110,7 @@ OAK has a lab here. You can rest at HOME.</description>
 	<variable name="Easter" op="+">1</variable>
 	<return />
 	<options>
-		<option room="Main">BACK</option>
+		<option room="Pallet">BACK</option>
 	</options>
 </location>
 <location name="YE FLASK"> <!-- Easter Egg -->
@@ -81,7 +119,7 @@ OAK has a lab here. You can rest at HOME.</description>
 	<return />
 	<options>
 		<option room="YE FLASK2" prohibit="Flask">BACK</option>
-		<option room="Main" require="Flask">BACK</option>
+		<option room="Pallet" require="Flask">BACK</option>
 	</options>
 </location>
 <location name="YE FLASK2">
@@ -89,24 +127,188 @@ OAK has a lab here. You can rest at HOME.</description>
 	<variable name="Easter" op="+">1</variable>
 	<return />
 	<options>
-		<option room="Main">BACK</option>
+		<option room="Pallet">BACK</option>
 	</options>
 </location>
 <location name="Home">
 	<description>You have rested and are now ready to continue.</description>
+	<variable name="Last Heal">Pallet</variable>
 	<heal />
 	<return />
 </location>
-<location name="pCenter">
-	<description>Your pokémon are all at full health now.</description>
-	<heal />
+<location name="Rt1Block">
+	<description>$Oak$: "Hey! Wait! Don't go out!
+It's unsafe! Wild pokémon can live in places like roads and fields!
+You need your own pokémon for your protection.
+I know! Here, come with me!"
+You need to GO with $Oak$!</description>
+	<options>
+		<option room="OakLead">GO</option>
+	</options>
+</location>
+<location name="OakLead">
+	<description>You follow $Oak$ to the lab. $Rival$ is here, too.
+$Rival$: "Gramps! I'm fed up with waiting!"
+$Oak$: "$Rival$? Let me think...
+Oh, that's right, I told you to come! Just wait!
+Here, $Player$! There are 5 pokémon here!
+When I was young, I was a serious pokémon trainer!
+But now, in my old age, I only have these left.
+You can have one. Go on, choose!
+$Rival$: "Hey! Gramps! What about me?"
+$Oak$: "Be patient, $Rival$. You can have one, too!"
+It's time to PICK your first pokémon!</description>
+	<options>
+		<option room="OakChoose">PICK</option>
+	</options>
+</location>
+<location name="OakChoose">
+	<description>$Oak$ has allowed you to take a young pokémon from here in the lab.
+The pokémon are all different types. The pokémon here are:
+The $Grass$ pokémon BULBASAUR
+The $Fire$ pokémon CHARMANDER
+The $Water$ pokémon SQUIRTLE
+The $Electric$ pokémon PIKACHU
+The $Normal$ pokémon EEVEE
+You must choose one of the pokémon.</description>
+	<variable name="Started" />
+	<options>
+		<option room="OakChoose1">BULBASAUR</option>
+		<option room="OakChoose4">CHARMANDER</option>
+		<option room="OakChoose7">SQUIRTLE</option>
+		<option room="OakChoose25">PIKACHU</option>
+		<option room="OakChoose133">EEVEE</option>
+		<option room="OakChoose">BACK</option>
+	</options>
+</location>
+<location name="OakChoose1">
+	<description>You have choosen the $Grass$ pokémon Bulbasaur!</description>
+	<!-- Gift pokémon are added by index and level.	-->
+	<party level="5">1</party>
 	<return />
+	<options>
+		<option room="RivalChoose4">BACK</option>
+	</options>
+</location>
+<location name="OakChoose4">
+	<description>You have choosen the $Fire$ pokémon Charmander!</description>
+	<party level="5">4</party>
+	<return />
+	<options>
+		<option room="RivalChoose7">BACK</option>
+	</options>
+</location>
+<location name="OakChoose7">
+	<description>You have choosen the $Water$ pokémon Squirtle!</description>
+	<party level="5">7</party>
+	<return />
+	<options>
+		<option room="RivalChoose1">BACK</option>
+	</options>
+</location>
+<location name="OakChoose25">
+	<description>You have choosen the $Electric$ pokémon Pikachu!</description>
+	<party level="5">25</party>
+	<return />
+	<options>
+		<option room="RivalChoose133">BACK</option>
+	</options>
+</location>
+<location name="OakChoose133">
+	<description>You have choosen the $Normal$ pokémon Eevee!</description>
+	<party level="5">133</party>
+	<return />
+	<options>
+		<option room="RivalChoose25">BACK</option>
+	</options>
+</location>
+<location name="RivalChoose1">
+	<description>$Rival$: "Well then I want this one!"
+$Rival$ has choosen the $Grass$ pokémon Bulbasaur!</description>
+	<variable name="RivalOffset">0</variable>
+	<return />
+	<options>
+		<option room="OAKbattle">BACK</option>
+	</options>
+</location>
+<location name="RivalChoose4">
+	<description>$Rival$: "Well then I want this one!"
+$Rival$ has choosen the $Fire$ pokémon Charmander!</description>
+	<variable name="RivalOffset">3</variable>
+	<return />
+	<options>
+		<option room="OAKbattle">BACK</option>
+	</options>
+</location>
+<location name="RivalChoose7">
+	<description>$Rival$: "Well then I want this one!"
+$Rival$ has choosen the $Water$ pokémon Squirtle!</description>
+	<variable name="RivalOffset">6</variable>
+	<return />
+	<options>
+		<option room="OAKbattle">BACK</option>
+	</options>
+</location>
+<location name="RivalChoose25">
+	<description>$Rival$: "Well then I want this one!"
+$Rival$ has choosen the $Electric$ pokémon Pikachu!</description>
+	<variable name="RivalOffset">24</variable>
+	<return />
+	<options>
+		<option room="OAKbattle">BACK</option>
+	</options>
+</location>
+<location name="RivalChoose133">
+	<description>$Rival$: "Well then I want this one!"
+$Rival$ has choosen the $Normal$ pokémon Eevee!</description>
+	<variable name="RivalOffset">132</variable>
+	<return />
+	<options>
+		<option room="OAKbattle">BACK</option>
+	</options>
+</location>
+<location name="OAKbattle">
+	<!--
+		Notice that both descriptions and options can be toggled by
+		using a variable as a prerequisite or prohibitor.
+	-->
+	<description prohibit="FoughtRival01">You turn to exit the lab.
+$Rival$: "Wait, $Player$! Let's check out our pokémon!
+Come on, I'll take you on!"</description>
+	<description require="FoughtRival01">$Rival$: "WHAT? Unbelievable! I picked the wrong pokémon!
+Okay! I'll make my pokémon battle to toughen it up!
+$Player$! Gramps! Smell you later!"
+You leave shortly after.</description>
+	<variable name="FoughtRival01" />
+	<return />
+	<options>
+		<!-- Overriding the game's "back" option while also
+			using return and a variable makes a branching scene. -->
+		<!-- The room "Battle" actually intiates combat.
+			The encounter file determines your opponent based on your location. -->
+		<option room="Battle" prohibit="FoughtRival01">BACK</option>
+		<option room="Pallet" require="FoughtRival01">BACK</option>
+	</options>
+	<heal />
+</location>
+<!-- This custom loss screen is also specified by the encounter file. -->
+<location name="LoseOak">
+	<description>$Rival$: "Yeah! Am I great or what?!
+I'll make my pokémon battle to toughen it up!
+$Player$! Gramps! Smell you later!"
+You leave shortly after.</description>
+	<variable name="RivalWon01" />
+	<return />
+	<options>
+		<option room="$Last Heal$">BACK</option>
+	</options>
+	<heal />
 </location>
 <location name="Route 1">
 	<description>Route 1 is a calm country road full of greenery. You can SEARCH for pokémon, TALK to others on this route,
 travel SOUTH to Pallet Town, or travel NORTH to Veridian City.</description>
 	<options>
-		<option room="Main">SOUTH</option>
+		<option room="Pallet">SOUTH</option>
 		<option room="Veri City">NORTH</option>
 		<option room="Rt1Man" prohibit="ShopMan1met">TALK</option>
 		<option room="Rt1No1" require="ShopMan1met">TALK</option>
@@ -131,23 +333,24 @@ and Route 22 is to the WEST. You can heal your party at the Pokémon CENTER or v
 		<option room="Route 2">NORTH</option>
 		<option room="Route 22">WEST</option>
 		<option room="Route 1">SOUTH</option>
-		<option room="pCenter">CENTER</option>
+		<option room="pCenterVe">CENTER</option>
 		<option room="MartV1" prohibit="Parcel">SHOP</option>
 		<option room="MartV2" require="Parcel">SHOP</option>
 	</options>
 </location>
+<location name="pCenterVe">
+	<description>Your pokémon are all at full health now.</description>
+	<variable name="Last Heal">Veri City</variable>
+	<heal />
+	<return />
+</location>
 <location name="MartV1">
-	<description>The clerk at the Poké Mart knows you are from Pallet Town and gave an important parcel. You need to deliver it to Professor Oak.</description>
+	<description>The clerk at the Poké Mart knows you are from Pallet Town and gave you an important parcel that must be delivered to $Oak$.</description>
 	<variable name="Parcel" />
-	<inventory name="PARCEL" />
 	<return />
 </location>
 <location name="MartV2">
-	<description>The clerk at the Poké Mart reminded you to deliver that important parcel to Professor Oak.</description>
-	<return />
-</location>
-<location name="Route 2">
-	<description>Your path is blocked by an old man complaining about coffee or something.</description>
+	<description>The clerk at the Poké Mart reminded you to deliver that important parcel to $Oak$.</description>
 	<return />
 </location>
 <location name="Route 22">
@@ -163,16 +366,37 @@ You can SEARCH for pokémon, travel EAST to Veridian City, or travel WEST to vis
 	<description>The League guard cannot let you in until you have a badge from each town's pokémon gym.</description>
 	<return />
 </location>
+<location name="Route 2">
+	<description>Your path is blocked by an old man complaining about coffee or something.</description>
+	<return />
+</location>
 
 <!--
 	A built-in room can be overridden when the name and case match in this file.
 	The engine expects rooms that automatically exit (or not) to remain that way.
 -->
+<location name="GameOver">
+	<description>You blacked out! You have healed but some of your money is gone.</description>
+	<return />
+	<options>
+		<option room="$Last Heal">BACK</option>
+	</options>
+	<heal />
+</location>
+<location name="Battle">
+	<description>You are in a battle. You may ATTACK, use an item from the BAG, SWITCH pokémon, or RUN.</description>
+</location>
+<location name="PARTY">
+	<description>It's dangerous to go alone! Take some pokémon.</description>
+	<return />
+</location>
 <location name="Help">
 	<description>The choices that you may make on each screen will be presented in capital letters.
 In most cases, you may type the following:
 BACK to return the previous location
 SUMMARY to see your game progress and status
+PARTY to see your roster
+BAG to see your items
 RESTART to start over
 QUIT to end the game</description>
 	<return />
@@ -182,7 +406,6 @@ QUIT to end the game</description>
 	<description>Name: $Player$
 Pokémon: $PARTYSIZE$
 Money: $MONEY$
-Parcel: $Parcel$
 Easter Eggs: $Easter$</description>
 	<return />
 </location>

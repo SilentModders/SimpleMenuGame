@@ -177,3 +177,62 @@ Types TypeFromName(std::string nme)
 			return Types(t);
 	return Types::NORMAL;
 }
+
+Color TypeColor(Types ty)
+{
+	Color C = Color::COLOR_WHITE; // Normal. This covers the "Default" case.
+	switch (ty)
+	{
+	case Types::BUG:
+		C = Color::COLOR_DARK_GREEN;
+		break;
+	case Types::DARK:
+		C = Color::COLOR_GRAY;
+		break;
+	case Types::DRAGON:
+		C = Color::COLOR_CYAN;
+		break;
+	case Types::ELECTRIC:
+		C = Color::COLOR_YELLOW;
+		break;
+	case Types::FAIRY:
+		C = Color::COLOR_PINK;
+		break;
+	case Types::FIGHTING:
+		C = Color::COLOR_DARK_RED;
+		break;
+	case Types::FIRE:
+		C = Color::COLOR_DARK_RED;
+		break;
+	case Types::FLYING:
+		C = Color::COLOR_LIGHT_GRAY;
+		break;
+	case Types::GHOST:
+		C = Color::COLOR_LIGHT_GRAY;
+		break;
+	case Types::GRASS:
+		C = Color::COLOR_GREEN;
+		break;
+	case Types::GROUND:
+		C = Color::COLOR_GREEN;
+		break;
+	case Types::ICE:
+		C = Color::COLOR_GREEN;
+		break;
+	case Types::POISON:
+		C = Color::COLOR_MAGENTA;
+		break;
+	case Types::PSYCHIC:
+		C = Color::COLOR_DARK_BLUE;
+		break;
+	case Types::ROCK:
+		C = Color::COLOR_ORANGE;
+		break;
+	case Types::STEEL:
+		C = Color::COLOR_GRAY;
+		break;
+	case Types::WATER:
+		C = Color::COLOR_BLUE;
+	}
+	return C;
+}

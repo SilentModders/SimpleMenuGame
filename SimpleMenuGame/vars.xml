@@ -5,13 +5,19 @@
 <!-- This file Tracks "Pokémon" (Gen 1) by Nintendo. -->
 <variables>
 <!-- The engine adds PARTYSIZE and MONEY to this list. -->
-	<variable name="Player">Blue</variable>
-	<variable name="Rival">Red</variable>
+<!-- There is also an internal varible for each type name that prints them in color. -->
+	<variable name="Player">Ash</variable>
+	<variable name="Rival">Gary</variable>
+	<variable name="Started" />
 	<variable name="RivalOffset" />
+	<variable name="Last Heal">Pallet</variable>
 	<variable name="Easter" />
 	<variable name="Flask" />
 	<variable name="Daisy" />
-	<variable name="BeatRival01" />
+	<variable name="FoughtRival01" />
+	<variable name="RivalWon01" />
 	<variable name="ShopMan1met" />
 	<variable name="Parcel" />
+<!-- Other Character Names -->
+	<variable name="Oak">Professor Oak</variable>
 </variables>

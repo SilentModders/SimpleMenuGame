@@ -2,10 +2,9 @@
 #include "text.h"
 #include "battle.h"
 
-/*
-    TODO: Separate the engine from the UI for easier adaptation
-        to any future UI.
-//*/
+std::string FULL_INTRO = std::string("This is a game that you control by typing one word at a time.") +
+    "\nTyping a word that you see in all caps will advance the game," +
+    "\nYour input is not case-sensitive, however.";
 
 constexpr auto CURRENCY_PFIX = "$";
 constexpr auto CURRENCY_SFIX = "";
@@ -17,11 +16,12 @@ std::string Money(int money)
 Game::Game()
 {
     firstBoot = true;
-    Room = START_ROOM;
-    OldRoom = Room;
+    Room = "WELCOME";
+    OldRoom = START_ROOM;
     saveXML= "";
     altXML = "";
     Choice = "";
+    RawChoice = "";
     pMoney = 0;
     pPartySize = 0;
     combatSys = new CombatSys(this);
@@ -69,6 +69,13 @@ std::string Game::GetChoice()
 /* Set the Choice */
 void Game::SetChoice(std::string choice)
 {
+    /*
+        The case-sensitive in preserved in case
+        we are capturing input for a variable.
+    // */
+    RawChoice = choice;
+
+    toupper(choice);
     Choice = choice;
 }
 
@@ -111,7 +118,7 @@ void Game::SetRoom(std::string room)
     if (room == "RESTART")
     {
         std::cout << std::endl << std::endl;
-        room = START_ROOM;
+        Room = START_ROOM;
         ResetGame();
         return;
     }
@@ -157,8 +164,8 @@ bool Game::Setup()
     /* Create the list of available rooms. */
 
     /* Rooms in this list cannot be overridden. */
-    AddRoom(ERROR_ROOM, "That command was not valid. Try again.");
     AddRoom("RESTART", "The game restarts instead of showing this.");
+    AddRoom("WELCOME", FULL_INTRO);
 
     /* Read the file to find the room. */
     readFile = ReadFile(firstBoot);
@@ -166,6 +173,7 @@ bool Game::Setup()
         AddRoom(Room, "You in a void. No file was loaded. Please QUIT.", true);
 
     /* Rooms below here can be overridden. */
+    AddRoom(ERROR_ROOM, "That command was not valid. Try again.");
     AddRoom("YE FLASK", "You can't get ye FLASK!");
     AddRoom("Help", "You can type HELP for this message, RESTART to restart, and QUIT to quit.");
     AddRoom("Battle", "You are in a battle. You can ATTACK, use an item from the BAG, or RUN.", true);
@@ -174,6 +182,7 @@ bool Game::Setup()
     AddRoom("Summary", "This game is running under the Simple Menu Game engine.", true);
     AddRoom(SAVES_ROOM, "This game has been saved!");
     AddRoom(PARTY_ROOM, "It's dangerous to go alone! Take a party.");
+    AddRoom(STUFF_ROOM, "Is that bag feeling heavy?");
     AddRoom(LOADG_ROOM, "Moved to saved room."); // This will not be seen.
     /* These default choices can be found in Game::ReadFile() from Files.cpp */
 
@@ -216,12 +225,18 @@ int Game::AddPartyMemberFull(PartyMember* member, int Hp)
         return 0;
     }
 
+    int hitp = Hp;
+    if (hitp <= 0)
+    {
+        hitp = member->GetTotalHP();
+    }
+
     for (auto m = 0; m < PARTYSIZE; m++)
     {
         if (!party[m])
         {
             party[m] = member;
-            party[m]->SetHP(Hp);
+            party[m]->SetHP(hitp);
             pPartySize = m + 1;
             return m;
         }
@@ -271,6 +286,17 @@ void Game::AddRoomVar(std::string room, std::string var, std::string val, std::s
         }
 }
 
+/* Set a room to capture a variable. */
+void Game::AddRoomCapture(std::string room, std::string var)
+{
+    if (room != "")
+        if (var != "")
+        {
+            roomSaves.insert(std::pair<
+                std::string, std::string>(room, var));
+        }
+}
+
 /* Find the room that matches what was chosen. */
 void Game::ChooseRoom(std::string key)
 {
@@ -280,10 +306,24 @@ void Game::ChooseRoom(std::string key)
         {
             SetRoom(choiceMap.find(key)->second);
         }
+        /* The input was not one of the room's choices. */
         else
         {
+            /* Make sure it wasn't a battle prompt. */
             if (!combatSys->InBattle())
             {
+                /* See if this room was capturing input. */
+                if (roomSaves.find(Room) != roomSaves.end())
+                {
+                    if (Vars.find(roomSaves.find(Room)->second) != Vars.end())
+                    {
+                        /* Recall Case-sensitive Input */
+                        Vars.find(roomSaves.find(Room)->second)->second = RawChoice;
+                        SetRoom(Room);
+                        return;
+                    }
+                }
+                /* It was none of those. Display the error message. */
                 SetRoom(ERROR_ROOM);
             }
         }
@@ -293,6 +333,14 @@ void Game::ChooseRoom(std::string key)
 /* Check the existence of a game var. */
 bool Game::FindGameVar(std::string key)
 {
+    for (int t = 0; t < int(Types::NUM_TYPES); t++)
+    {
+        if (key == GetTypeName(Types(t)))
+        {
+            return true;
+        }
+    }
+
     if((key == "MONEY") ||
         (key == "PARTYSIZE") ||
         (key == "ENGINE_V"))
@@ -305,6 +353,14 @@ bool Game::FindGameVar(std::string key)
 /* Read a game var. */
 std::string Game::LoadGameVar(std::string key, bool second)
 {
+    for (int t = 0; t < int(Types::NUM_TYPES); t++)
+    {
+        if (key == GetTypeName(Types(t)))
+        {
+            return ColoredString(GetTypeName(Types(t)),TypeColor(Types(t)));
+        }
+    }
+
     if(key == "MONEY")
     {
         return Money(pMoney);
@@ -355,7 +411,18 @@ bool Game::AddInventoryItem(std::string item, int count)
     if (item != "")
     {
         if (Inventory.find(item) != Inventory.end())
+        {
             Inventory.find(item)->second += count;
+
+            /*
+                If a negative number is added, then
+                it's time delete this entry from the map.
+            // */
+            if (Inventory.find(item)->second <= 0)
+            {
+                Inventory.extract(item);
+            }
+        }
         else
             Inventory.insert(std::pair<std::string, int>(item, count));
         return true;
@@ -386,6 +453,11 @@ bool Game::RoomFunc(std::string key)
 {
     if (key == "Battle")
         return !combatSys->BattleTurn();
+
+    if (key == STUFF_ROOM)
+    {
+        return ListInventory();
+    }
 
     if (key == PARTY_ROOM)
     {
@@ -475,7 +547,7 @@ bool Game::AutoRoom(std::string key)
     return false;
 }
 
-bool Game::PartySummary()
+int Game::PartySummary()
 {
     if (pPartySize)
     {

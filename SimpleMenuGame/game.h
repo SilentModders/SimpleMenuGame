@@ -18,6 +18,7 @@ constexpr auto ERROR_ROOM = "INVALID";
 constexpr auto SAVES_ROOM = "SaveGame";
 constexpr auto LOADG_ROOM = "LoadGame";
 constexpr auto PARTY_ROOM = "PARTY";
+constexpr auto STUFF_ROOM = "BAG";
 
 struct encounterData
 {
@@ -98,8 +99,8 @@ public:
 	/* List Game Variables */
 	bool ListVariables();
 
-	/* List Game Variables */
-	bool PartySummary();
+	/* List Party Memebers */
+	int PartySummary();
 
 private:
 	/* Alternate Main File */
@@ -118,6 +119,9 @@ private:
 	/* The Current Command */
 	std::string Choice;
 
+	/* The Command with Case */
+	std::string RawChoice;
+
 	/* Available Commands */
 	std::map<std::string, std::string> choiceMap;
 
@@ -134,6 +138,9 @@ private:
 	std::map<std::string, std::pair<std::string, std::string>> roomVars;
 	/* How rooms change variables */
 	std::map<std::string, std::pair<std::string, std::string>> roomOps;
+
+	/* Rooms which capture variables */
+	std::map<std::string, std::string> roomSaves;
 
 	/* Encounter Data */
 	std::map<std::string, encounterData> encounterMap;
@@ -169,6 +176,9 @@ private:
 
 	/* Set a room to set a variable. */
 	void AddRoomVar(std::string room, std::string var, std::string val, std::string op);
+
+	/* Set a room to set a variable. */
+	void AddRoomCapture(std::string room, std::string var);
 
 	/* Check the existance of a game var. */
 	bool FindGameVar(std::string key);

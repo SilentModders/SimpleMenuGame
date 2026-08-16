@@ -1227,7 +1227,7 @@ bool CombatSys::BattleTurn()
 				EndBattle();
 				/* Don't take money in a custom blackout screen. */
 				std::string blackout = encZone->blackout;
-				if (blackout != "GameOver")
+				if (blackout == "GameOver")
 				{
 					// Remove half the player's money.
 					theGame->AddMoney(theGame->GetMoney() / 2 * -1);

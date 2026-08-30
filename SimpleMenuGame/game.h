@@ -23,6 +23,7 @@ constexpr auto STUFF_ROOM = "BAG";
 struct encounterData
 {
 	bool trainer = false;
+	int reward = 0;
 	int enemies[MAX_WILD]= { 0 };
 	int chance[MAX_WILD] = { 0 };
 	int minLv[MAX_WILD]  = { 5 };

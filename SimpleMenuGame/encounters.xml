@@ -7,7 +7,11 @@
 	<!-- The blackout attribute changes the screen shown if player blacks out. -->
 	<!-- Variable offset so the encounter can change based on your starter. -->
 	<enemy level="5" offset="RivalOffset">1</enemy>
-	<trainer />
+	<trainer reward="175" />
+	<!--
+		The trainer flag makes all the area enemies read as the trainer's party.
+		In a wild encounter, a single enemy will be chosen by their chance vaules.
+	-->
 </area>
 <area name="Route 1">
 	<enemy level="2-4" chance="50">19</enemy>

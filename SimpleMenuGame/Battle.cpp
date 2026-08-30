@@ -1289,7 +1289,12 @@ bool CombatSys::BattleTurn()
 					return true;
 				}
 			}
-			int reward = eLevel * 10;
+
+			int reward = eLevel * 20;
+			if (encZone->reward > 0)
+			{
+				reward = encZone->reward;
+			}
 			theGame->AddMoney(reward);
 			std::cout << "You got " << Money(reward) << " for winning." << std::endl;
 		}

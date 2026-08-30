@@ -371,6 +371,7 @@ bool Game::ReadEncounterFile(std::string file)
 
             /* Is this a trainer encounter? */
             curArea.trainer = area.child("trainer");
+            curArea.reward = area.child("trainer").attribute("reward").as_int(0);
 
             /* Custom GameOver for this encounter? */
             curArea.blackout = area.attribute("blackout").as_string("GameOver");

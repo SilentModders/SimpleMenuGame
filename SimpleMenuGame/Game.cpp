@@ -201,7 +201,7 @@ void Game::Pause(int time)
 /* Setup the initial player state. */
 void Game::InitPlayer()
 {
-    AddMoney(3000);
+    // This is best left to the script.
 }
 
 PartyMember* Game::GetPartyMember(int index)

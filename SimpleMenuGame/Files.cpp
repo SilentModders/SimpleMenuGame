@@ -174,6 +174,12 @@ bool Game::ReadFile(bool firstBoot)
                     AddInventoryItem(room.child("inventory").attribute("name").value(),
                         atoi(LoadString(room.child_value("inventory"), "1").c_str()));
 
+                /* Find out if this room gives or takes money. */
+                if (room.child("money"))
+                {
+                    AddMoney(atoi(LoadString(room.child_value("money"), "100").c_str()));
+                }
+
                 /* Find out if this room gives party members. */
                 if (room.child("party"))
                 {

@@ -17,6 +17,7 @@
 	<description>To begin, start a NEW game or LOAD a saved game.</description>
 	<options>
 		<option room="Start">NEW</option>
+		<option room="OakChoose">QUICK</option>
 	</options>
 </location>
 <location name="Start">
@@ -47,7 +48,7 @@ Let's begin with your name. What is it?</description>
 	</options>
 </location>
 <location name="Start3">
-	<description>Right So your name is $Player$!
+	<description>Right. So your name is $Player$!
 The person living next door to you has been your friend and rival since you both were babies.
 What is their name?</description>
 	<return />
@@ -67,6 +68,7 @@ What is their name?</description>
 $Player$! Your very own Pokémon legend is about to unfold!
 A world of dreams and adventures with pokémon awaits! Let's go!</description>
 	<return />
+	<money>3000</money>
 	<options>
 		<option room="Pallet">BACK</option>
 	</options>

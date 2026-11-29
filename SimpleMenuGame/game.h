@@ -7,6 +7,9 @@
 
 constexpr auto PARTYSIZE = 6;
 
+/* How many monsters can be stored in the PC */
+constexpr auto MAX_PC_MON = 1500;
+
 /*
 	The maxium number of entries
 	for a wild encounter area
@@ -14,23 +17,31 @@ constexpr auto PARTYSIZE = 6;
 constexpr auto MAX_WILD = 16;
 
 constexpr auto START_ROOM = "Main";
+constexpr auto INTRO_ROOM = "WELCOME";
+constexpr auto RSTRT_ROOM = "RESTART";
 constexpr auto ERROR_ROOM = "INVALID";
 constexpr auto SAVES_ROOM = "SaveGame";
 constexpr auto LOADG_ROOM = "LoadGame";
+constexpr auto ENDNG_ROOM = "GameOver";
+constexpr auto FLASK_ROOM = "YE FLASK";
+constexpr auto GUIDE_ROOM = "Help";
 constexpr auto PARTY_ROOM = "PARTY";
+constexpr auto SUMRY_ROOM = "Summary";
+constexpr auto PKBOX_ROOM = "BOX";
 constexpr auto STUFF_ROOM = "BAG";
+constexpr auto FIGHT_ROOM = "Battle";
 
 struct encounterData
 {
 	bool trainer = false;
 	int reward = 0;
-	int enemies[MAX_WILD]= { 0 };
-	int chance[MAX_WILD] = { 0 };
-	int minLv[MAX_WILD]  = { 5 };
-	int maxLv[MAX_WILD]  = { 5 };
+	int enemies[MAX_WILD] ={ 0 };
+	int chance[MAX_WILD]  ={ 0 };
+	int minLv[MAX_WILD]   ={ 5 };
+	int maxLv[MAX_WILD]   ={ 5 };
 	int randType[MAX_WILD]={ 0 };
 	std::string offset[MAX_WILD] = { "" };
-	std::string blackout = "GameOver";
+	std::string blackout = ENDNG_ROOM;
 };
 
 std::string Money(int money);
@@ -100,8 +111,11 @@ public:
 	/* List Game Variables */
 	bool ListVariables();
 
-	/* List Party Memebers */
+	/* List Party Members */
 	int PartySummary();
+
+	/* List Stored Members */
+	int BoxSummary();
 
 private:
 	/* Alternate Main File */
@@ -157,6 +171,9 @@ private:
 
 	CombatSys* combatSys;
 
+	/* Stored pokemon */
+	PartyMember* storedParty[MAX_PC_MON];
+
 	/* Player's Party */
 	PartyMember* party[PARTYSIZE];
 
@@ -192,6 +209,9 @@ private:
 
 	/* Restore Saved Game */
 	bool LoadGame();
+
+	/* Restore Saved Game */
+	bool ChoicesLocked();
 
 	/* The XML file is re-read every time a new command is issued. */
 	bool ReadFile(bool firstBoot = false);

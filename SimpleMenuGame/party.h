@@ -34,7 +34,7 @@ public:
 	bool Create(int basetype, int level,
 		int healthIV, int attackIV, int defenseIV, int spAttackIV, int spDefenseIV, int speedIV);
 
-	bool PrintSummary();
+	bool PrintSummary(bool brief = false);
 
 	void SetPP(int m = 0, int p = 0);
 

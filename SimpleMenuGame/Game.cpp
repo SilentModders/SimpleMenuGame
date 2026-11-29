@@ -1,3 +1,4 @@
+#include <math.h>
 #include "game.h"
 #include "text.h"
 #include "battle.h"
@@ -16,7 +17,7 @@ std::string Money(int money)
 Game::Game()
 {
     firstBoot = true;
-    Room = "WELCOME";
+    Room = INTRO_ROOM;
     OldRoom = START_ROOM;
     saveXML= "";
     altXML = "";
@@ -28,6 +29,10 @@ Game::Game()
     for (auto m = 0; m < PARTYSIZE; m++)
     {
         party[m] = nullptr;
+    }
+    for (auto s = 0; s < MAX_PC_MON; s++)
+    {
+        storedParty[s] = nullptr;
     }
 }
 
@@ -91,6 +96,12 @@ std::string Game::GetLastRoom()
     return OldRoom;
 }
 
+/* Does this room prohibit normal options? */
+bool Game::ChoicesLocked()
+{
+    return Room == FIGHT_ROOM;
+}
+
 int Game::GetMoney()
 {
     return pMoney;
@@ -101,6 +112,10 @@ void Game::ResetGame()
     for (auto pk = 0; pk < PARTYSIZE; pk++)
     {
         party[pk] = nullptr;
+    }
+    for (auto sp = 0; sp < PARTYSIZE; sp++)
+    {
+        storedParty[sp] = nullptr;
     }
     pPartySize = 0;
     Vars.clear();
@@ -123,8 +138,14 @@ void Game::SetRoom(std::string room)
         return;
     }
 
-    if (Room != "Battle")
+    /*
+        Pause history for rooms that
+        have their own menu system.
+    // */
+    if (!ChoicesLocked())
+    {
         OldRoom = Room;
+    }
     Room = room;
 
     /* Reload all commands. */
@@ -164,8 +185,8 @@ bool Game::Setup()
     /* Create the list of available rooms. */
 
     /* Rooms in this list cannot be overridden. */
-    AddRoom("RESTART", "The game restarts instead of showing this.");
-    AddRoom("WELCOME", FULL_INTRO);
+    AddRoom(RSTRT_ROOM, "The game restarts instead of showing this.");
+    AddRoom(INTRO_ROOM, FULL_INTRO);
 
     /* Read the file to find the room. */
     readFile = ReadFile(firstBoot);
@@ -173,17 +194,20 @@ bool Game::Setup()
         AddRoom(Room, "You in a void. No file was loaded. Please QUIT.", true);
 
     /* Rooms below here can be overridden. */
+    /* For easier progamming, the names of default rooms are near the top of game.h */
     AddRoom(ERROR_ROOM, "That command was not valid. Try again.");
-    AddRoom("YE FLASK", "You can't get ye FLASK!");
-    AddRoom("Help", "You can type HELP for this message, RESTART to restart, and QUIT to quit.");
-    AddRoom("Battle", "You are in a battle. You can ATTACK, use an item from the BAG, or RUN.", true);
-    AddRoom("GameOver", "Sorry, but your adventure has ended. Please RESTART, LOAD, or QUIT.", true);
+    AddRoom(FLASK_ROOM, "You can't get ye FLASK!");
+    AddRoom(GUIDE_ROOM, "You can type HELP for this message, RESTART to restart, and QUIT to quit.");
+    AddRoom(FIGHT_ROOM, "You are in a battle. You can ATTACK, use an item from the BAG, or RUN.", true);
+    AddRoom(ENDNG_ROOM, "Sorry, but your adventure has ended. Please RESTART, LOAD, or QUIT.", true);
     /* This room is meant to be customized. */
-    AddRoom("Summary", "This game is running under the Simple Menu Game engine.", true);
+    AddRoom(SUMRY_ROOM, "This game is running under the Simple Menu Game engine.", true);
     AddRoom(SAVES_ROOM, "This game has been saved!");
     AddRoom(PARTY_ROOM, "It's dangerous to go alone! Take a party.");
     AddRoom(STUFF_ROOM, "Is that bag feeling heavy?");
-    AddRoom(LOADG_ROOM, "Moved to saved room."); // This will not be seen.
+    /* The game will take the player to the room in the save file and not display this."); */
+    AddRoom(LOADG_ROOM, "Successfully loaded.");
+    AddRoom(PKBOX_ROOM, "The storage party is always here from you!");
     /* These default choices can be found in Game::ReadFile() from Files.cpp */
 
     /* Setup the initial player state. */
@@ -240,13 +264,34 @@ int Game::AddPartyMemberFull(PartyMember* member, int Hp)
             pPartySize = m + 1;
             return m;
         }
-        // TODO: Pokemon Boxes
     }
+
+    for (auto s = 0; s < MAX_PC_MON; s++)
+    {
+        if (!storedParty[s])
+        {
+            storedParty[s] = member;
+            /*
+                The PC heals pokemon, but the
+                pokemon box in Let's Go doesn't.
+            */
+            //storedParty[s]->SetHP(hitp);
+
+            std::cout << "Your " << member->GetNickname() << " was stored in the PC." << std::endl;
+
+            /* Warn players that manage to fill up storage. */
+            if(s > MAX_PC_MON * 0.95)
+            {
+                std::cout << "Storage is " << round(float(s) / MAX_PC_MON * 100) <<
+                    "\% full (" << s << "\\" << MAX_PC_MON <<
+                    ")! You will not be able to catch many more!" << std::endl;
+            }
+            return s + PARTYSIZE;
+        }
+    }
+
+    std::cout << "You had no way to store it, so you had to set it free!" << std::endl;
     return 0;
-    /*
-        Reusing 0 for errors is okay, because you
-        can (almost) never have an empty party.
-    // */
 }
 
 int Game::AddMoney(int money)
@@ -451,7 +496,7 @@ bool Game::ListVariables()
 /* Perform Room actions. */
 bool Game::RoomFunc(std::string key)
 {
-    if (key == "Battle")
+    if (key == FIGHT_ROOM)
         return !combatSys->BattleTurn();
 
     if (key == STUFF_ROOM)
@@ -462,6 +507,11 @@ bool Game::RoomFunc(std::string key)
     if (key == PARTY_ROOM)
     {
         return PartySummary();
+    }
+
+    if (key == PKBOX_ROOM)
+    {
+        return BoxSummary();
     }
 
     if (key == SAVES_ROOM)
@@ -475,7 +525,7 @@ bool Game::RoomFunc(std::string key)
         {
             std::cout << "Saved game was successfully loaded!" << std::endl << std::endl;
             /* Display the game's summary after loading. */
-            SetRoom("Summary");
+            SetRoom(SUMRY_ROOM);
             return true;
         }
         std::cout << "Unable to load game!" << std::endl << std::endl;
@@ -554,6 +604,21 @@ int Game::PartySummary()
         for (auto p = 0; p < pPartySize; p++)
         {
             party[p]->PrintSummary();
+        }
+    }
+    return pPartySize;
+}
+
+int Game::BoxSummary()
+{
+    if (storedParty[0])
+    {
+        for (auto p = 0; p < MAX_PC_MON; p++)
+        {
+            if (storedParty[p])
+            {
+                storedParty[p]->PrintSummary(true);
+            }
         }
     }
     return pPartySize;

@@ -157,6 +157,11 @@ bool Game::ReadFile(bool firstBoot)
                             room.child("variable").attribute("name").value(),
                             LoadString(room.child_value("variable"), "1"),
                             LoadString(room.child("variable").attribute("op").value(), "SET"));
+                    /*
+                        TODO: Check the opperand against other variables.
+                        Support for <variable name = "newvar">$othervar$</variable>
+                        would technically make this parser Turing complete.
+                    // */
                 }
 
                 /* Check whether the room sets a variable via input. */
@@ -220,20 +225,24 @@ bool Game::ReadFile(bool firstBoot)
                             AddChoice(option.child_value(), option.attribute("room").value());
                     }
             }
-        /* These options are (almost) always available. */
-        if (Room != "Battle")
+        /*
+            Default choices (almost) always available.
+            Some rooms, like the battle screen, restrict them.
+        // */
+        if (!ChoicesLocked())
         {
             AddChoice("BACK", GetLastRoom());
-            AddChoice("HELP", "Help");
-            AddChoice("SUMMARY", "Summary");
-            AddChoice("RESTART", "RESTART");
-            AddChoice("FLASK", "YE FLASK");
-            AddChoice("PARTY", "PARTY");
-            AddChoice("BAG", "BAG");
-            AddChoice("LOAD", "LoadGame");
-            if (Room != "GameOver")
+            AddChoice("HELP", GUIDE_ROOM);
+            AddChoice("SUMMARY", SUMRY_ROOM);
+            AddChoice("RESTART", RSTRT_ROOM);
+            AddChoice("FLASK", FLASK_ROOM);
+            AddChoice("PARTY", PARTY_ROOM);
+            AddChoice("BAG", STUFF_ROOM);
+            AddChoice("LOAD", LOADG_ROOM);
+            AddChoice("BOX", PKBOX_ROOM);
+            if (Room != ENDNG_ROOM)
             {
-                AddChoice("SAVE", "SaveGame");
+                AddChoice("SAVE", SAVES_ROOM);
             }
         }
         /* These default rooms can be found in Game::Setup() from Game.cpp */
@@ -380,7 +389,7 @@ bool Game::ReadEncounterFile(std::string file)
             curArea.reward = area.child("trainer").attribute("reward").as_int(0);
 
             /* Custom GameOver for this encounter? */
-            curArea.blackout = area.attribute("blackout").as_string("GameOver");
+            curArea.blackout = area.attribute("blackout").as_string(ENDNG_ROOM);
 
             /* Read all the "enemy" tags in the area. */
             auto e = 0;

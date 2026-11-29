@@ -41,7 +41,7 @@ PartyMember::PartyMember(Game* mygame)
 	}
 }
 
-bool PartyMember::PrintSummary()
+bool PartyMember::PrintSummary(bool brief)
 {
 	if (!created)
 	{
@@ -57,6 +57,7 @@ bool PartyMember::PrintSummary()
 	std::cout << "#" << std::setfill('0') << std::setw(3) << GetIdNum() << std::endl;
 
 	std::cout << "Level " << GetLevel() << std::endl;
+	// HP is not used in PC, but is used in the PkBox.
 	std::cout << "HP: " << hitP << "/" << totalHP << std::endl;
 	std::cout << "XP: " << GetExperience() << " (" << XpForLevel(GetLevel() + 1, GetXpCurve())
 		<< " for level " << GetLevel() + 1 << ")" << std::endl;
@@ -67,6 +68,12 @@ bool PartyMember::PrintSummary()
 		std::cout << ", " << GetTypeName(GetType(false));
 	}
 	std::cout << std::endl;
+
+	if (brief)
+	{
+		/* Shorter summaries in the PC. */
+		return true;
+	}
 
 	std::cout << "Stats:" << std::endl;
 	std::cout << "Health: " << GetStat(HEALTH) << std::endl;
@@ -345,7 +352,9 @@ bool PartyMember::SetBaseType(int idx)
 		basetype->GetXpCurve(),
 		basetype->GetXpYield(),
 		basetype->GetCatchRate(),
-		basetype->GetEvoLevel());
+		basetype->GetEvoLevel(),
+		basetype->GetType(),
+		basetype->GetType(false));
 
 	// Get Move List
 	if (!created)

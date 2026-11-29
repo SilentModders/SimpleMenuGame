@@ -18,8 +18,8 @@
 	<xpcurve>1</xpcurve>
 	<yieldxp>64</yieldxp>
 	<catchrate>45</catchrate>
-	<type1>grass</type1>
-	<type2>poison</type2>
+	<type1>Grass</type1>
+	<type2>Poison</type2>
 	<evolve level="16" />
 	<move level="1">Tackle</move>
 	<move level="1">Growl</move>
@@ -155,7 +155,7 @@
 	<xpcurve>1</xpcurve>
 	<yieldxp>66</yieldxp>
 	<catchrate>45</catchrate>
-	<type1>water</type1>
+	<type1>Water</type1>
 	<evolve level="16" />
 	<move level="1">Tackle</move>
 	<move level="1">Tail Whip</move>
@@ -177,7 +177,7 @@
 	<xpcurve>1</xpcurve>
 	<yieldxp>143</yieldxp>
 	<catchrate>45</catchrate>
-	<type1>water</type1>
+	<type1>Water</type1>
 	<evolve level="36" />
 	<move level="1">Tackle</move>
 	<move level="1">Tail Whip</move>
@@ -199,7 +199,7 @@
 	<xpcurve>1</xpcurve>
 	<yieldxp>210</yieldxp>
 	<catchrate>45</catchrate>
-	<type1>water</type1>
+	<type1>Water</type1>
 	<move level="1">Tackle</move>
 	<move level="1">Tail Whip</move>
 	<move level="1">Bubble</move>

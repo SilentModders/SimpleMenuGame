@@ -1,7 +1,7 @@
 #include <math.h>
 #include "game.h"
-#include "text.h"
 #include "battle.h"
+#include <cstring>
 
 std::string FULL_INTRO = std::string("This is a game that you control by typing one word at a time.") +
     "\nTyping a word that you see in all caps will advance the game," +
@@ -425,6 +425,30 @@ std::string Game::LoadGameVar(std::string key, bool second)
         else
             return Vars.find(key)->first;
     return "Unknown";
+}
+
+/* Replace all variables in a string. */
+bool Game::StringVariable(std::string& input)
+{
+    bool replaced = false;
+
+    size_t position = input.find("$");
+    while (position != std::string::npos)
+    {
+        size_t nlen = input.find("$", position + 1);
+        std::string word = input.substr(position, nlen - position + 1);
+        if (word.substr(1, word.length() - 2) != "")
+        {
+            std::string s_var = word.substr(1, word.length() - 2);
+            if (FindGameVar(s_var))
+            {
+                input = ReplaceSubstring(input, word, ColoredString(LoadGameVar(s_var, true), Color::COLOR_WHITE));
+                replaced = true;
+            }
+        }
+        position = input.find("$", position + 1);
+    }
+    return replaced;
 }
 
 /* Check the Inventory. */

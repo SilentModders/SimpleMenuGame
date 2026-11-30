@@ -132,19 +132,7 @@ bool Game::ReadFile(bool firstBoot)
                 }
 
                 /* Search the description for replaceable words. */
-                size_t position = desc.find("$");
-                while (position != std::string::npos)
-                {
-                    size_t nlen = desc.find("$", position + 1);
-                    std::string word = desc.substr(position, nlen - position + 1);
-                    if (word.substr(1, word.length() - 2) != "")
-                    {
-                        std::string s_var = word.substr(1, word.length() - 2);
-                        if (FindGameVar(s_var))
-                            desc = ReplaceSubstring(desc, word, ColoredString(LoadGameVar(s_var, true), Color::COLOR_WHITE));
-                    }
-                    position = desc.find("$", position + 1);
-                }
+                StringVariable(desc);
 
                 /* Add the rooms name and description to room list. */
                 AddRoom(room.attribute("name").value(), desc, !room.child("return"));
@@ -153,15 +141,18 @@ bool Game::ReadFile(bool firstBoot)
                 if (room.child("variable"))
                 {
                     if (room.child("variable").attribute("name").value())
+                    {
+                        /* Allow the variable names and values to be other variables. */
+                        std::string varName = room.child("variable").attribute("name").value();
+                        StringVariable(varName);
+
+                        std::string varValue = LoadString(room.child_value("variable"), "1");
+                        StringVariable(varValue);
+
                         AddRoomVar(room.attribute("name").value(),
-                            room.child("variable").attribute("name").value(),
-                            LoadString(room.child_value("variable"), "1"),
+                            varName, varValue,
                             LoadString(room.child("variable").attribute("op").value(), "SET"));
-                    /*
-                        TODO: Check the opperand against other variables.
-                        Support for <variable name = "newvar">$othervar$</variable>
-                        would technically make this parser Turing complete.
-                    // */
+                    }
                 }
 
                 /* Check whether the room sets a variable via input. */

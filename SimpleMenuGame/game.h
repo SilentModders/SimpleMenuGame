@@ -76,6 +76,9 @@ public:
 	/* Read a game var. */
 	std::string LoadGameVar(std::string key, bool second = false);
 
+	/* Replace all variables in a string. */
+	bool StringVariable(std::string& input);
+
 	/* Set the player's location and clear old data. */
 	void SetRoom(std::string room);
 

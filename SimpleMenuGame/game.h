@@ -172,6 +172,9 @@ private:
 	/* How many pokemon are with the player? */
 	int pPartySize;
 
+	/* How many pokemon are stored? */
+	int pStoredPartySize;
+
 	CombatSys* combatSys;
 
 	/* Stored pokemon */

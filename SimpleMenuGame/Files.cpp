@@ -552,6 +552,92 @@ bool Game::SaveGame()
 	        }
         }
     }
+
+    if (pStoredPartySize >= 1)
+    {
+        for (auto p = 0; p < pStoredPartySize; p++)
+        {
+            pugi::xml_node memroot = doc.append_child("Stored");
+            memroot.append_attribute("id") = storedParty[p]->GetIdNum();
+
+            pugi::xml_node nmchild = memroot.append_child("Name");
+            nmchild.text().set(storedParty[p]->GetNickname().substr(15,
+                storedParty[p]->GetNickname().length() - 27).c_str());
+
+            pugi::xml_node lvchild = memroot.append_child("Level");
+            lvchild.text().set(std::to_string(storedParty[p]->GetLevel()).c_str());
+
+            pugi::xml_node hpchild = memroot.append_child("HP");
+            hpchild.text().set(std::to_string(storedParty[p]->GetHP()).c_str());
+
+            pugi::xml_node xpchild = memroot.append_child("Exp");
+            xpchild.text().set(std::to_string(storedParty[p]->GetExperience()).c_str());
+
+            pugi::xml_node evroot = memroot.append_child("EV");
+            pugi::xml_node ivroot = memroot.append_child("IV");
+            for (auto s = 0; s < NUM_STATS; s++)
+            {
+                std::string n = "Attack"; // Case 1
+                switch (s)
+                {
+                case HEALTH:
+                    n = "Health";
+                    break;
+                case DEFENSE:
+                    n = "Defense";
+                    break;
+                case SATTACK:
+                    n = "SpAttack";
+                    break;
+                case SDEFENSE:
+                    n = "SpDefense";
+                    break;
+                case SPEED:
+                    n = "Speed";
+                }
+                pugi::xml_node evchild = evroot.append_child(n.c_str());
+                evchild.text().set(std::to_string(storedParty[p]->GetEV(s)).c_str());
+                pugi::xml_node ivchild = ivroot.append_child(n.c_str());
+                ivchild.text().set(std::to_string(storedParty[p]->GetIV(s)).c_str());
+            }
+
+            if (storedParty[p]->Asleep())
+            {
+                pugi::xml_node dbchild = memroot.append_child("Asleep");
+            }
+            if (storedParty[p]->Burned())
+            {
+                pugi::xml_node dbchild = memroot.append_child("Burned");
+            }
+            if (storedParty[p]->Frozen())
+            {
+                pugi::xml_node dbchild = memroot.append_child("Frozen");
+            }
+            if (storedParty[p]->Paralyzed())
+            {
+                pugi::xml_node dbchild = memroot.append_child("Paralyzed");
+            }
+            if (storedParty[p]->Poisoned())
+            {
+                pugi::xml_node dbchild = memroot.append_child("Poisoned");
+            }
+            if (storedParty[p]->Seeded())
+            {
+                pugi::xml_node dbchild = memroot.append_child("Seeded");
+            }
+
+            pugi::xml_node mvroot = memroot.append_child("Moves");
+            for (auto m = 0; m < MOVE_MEM; m++)
+	        {
+                if (storedParty[p]->MoveName(m) != "")
+                {
+                    pugi::xml_node mvchild = mvroot.append_child("Move");
+                    mvchild.text().set(storedParty[p]->MoveName(m).c_str());
+                    mvchild.append_attribute("pp") = storedParty[p]->GetPP(m);
+                }
+	        }
+        }
+    }
     doc.save_file(SAVE_XML);
     return std::filesystem::exists(SAVE_XML);
 }
@@ -610,10 +696,164 @@ bool Game::LoadGame()
             }
         }
 
+        /* Read all the Stored Party Members in the file. */
+        for (pugi::xml_node member = doc.child("Stored"); member; member = member.next_sibling("Stored"))
+        {
+            if (member.attribute("id").value())
+            {
+                PartyMember* pm = new PartyMember(this);
+                int id_no = atoi(member.attribute("id").value());
+
+                std::string mname = "";
+                if (member.child("Name"))
+                {
+                    std::string mname = member.child("name").text().as_string();
+                }
+
+                int new_lv = 1;
+                if (member.child("Level"))
+                {
+                    new_lv = member.child("Level").text().as_int();
+                }
+
+                int new_hp = 10;
+                if (member.child("HP"))
+                {
+                    new_hp = member.child("HP").text().as_int();
+                }
+
+                int new_xp = 0;
+                if (member.child("Exp"))
+                {
+                    new_xp = member.child("Exp").text().as_int();
+                }
+
+                int new_ev[NUM_STATS] = { 0 };
+                if (pugi::xml_node evblock = member.child("EV"))
+                {
+                    if (pugi::xml_node hlestat = evblock.child("Health"))
+                    {
+                        new_ev[HEALTH] = hlestat.text().as_int();
+                    }
+
+                    if (pugi::xml_node atestat = evblock.child("Attack"))
+                    {
+                        new_ev[ATTACK_STAT] = atestat.text().as_int();
+                    }
+
+                    if (pugi::xml_node dfestat = evblock.child("Defense"))
+                    {
+                        new_ev[DEFENSE] = dfestat.text().as_int();
+                    }
+
+                    if (pugi::xml_node saestat = evblock.child("SpAttack"))
+                    {
+                        new_ev[SATTACK] = saestat.text().as_int();
+                    }
+
+                    if (pugi::xml_node sdestat = evblock.child("SpDefense"))
+                    {
+                        new_ev[SDEFENSE] = sdestat.text().as_int();
+                    }
+
+                    if (pugi::xml_node spestat = evblock.child("Speed"))
+                    {
+                        new_ev[SPEED] = spestat.text().as_int();
+                    }
+                }
+
+                int new_iv[NUM_STATS] = { 0 };
+                if (pugi::xml_node ivblock = member.child("IV"))
+                {
+                    if (pugi::xml_node hlistat = ivblock.child("Health"))
+                    {
+                        new_iv[HEALTH] = hlistat.text().as_int();
+                    }
+
+                    if (pugi::xml_node atistat = ivblock.child("Attack"))
+                    {
+                        new_iv[ATTACK_STAT] = atistat.text().as_int();
+                    }
+
+                    if (pugi::xml_node dfistat = ivblock.child("Defense"))
+                    {
+                        new_iv[DEFENSE] = dfistat.text().as_int();
+                    }
+
+                    if (pugi::xml_node saistat = ivblock.child("SpAttack"))
+                    {
+                        new_iv[SATTACK] = saistat.text().as_int();
+                    }
+
+                    if (pugi::xml_node sdistat = ivblock.child("SpDefense"))
+                    {
+                        new_iv[SDEFENSE] = sdistat.text().as_int();
+                    }
+
+                    if (pugi::xml_node spistat = ivblock.child("Speed"))
+                    {
+                        new_iv[SPEED] = spistat.text().as_int();
+                    }
+                }
+
+                if (member.child("Asleep"))
+                {
+                    pm->Sleep();
+                }
+                if (member.child("Burned"))
+                {
+                    pm->Burn();
+                }
+                if (member.child("Frozen"))
+                {
+                    pm->Freeze();
+                }
+                if (member.child("Paralyzed"))
+                {
+                    pm->Paralyze();
+                }
+                if (member.child("Poisoned"))
+                {
+                    pm->Poison();
+                }
+                if (member.child("Seeded"))
+                {
+                    pm->Seed();
+                }
+
+                pm->Create(id_no, new_lv, new_iv[HEALTH], new_iv[ATTACK_STAT],
+                    new_iv[DEFENSE], new_iv[SATTACK],
+                    new_iv[SDEFENSE], new_iv[SPEED]);
+
+                for (auto eva = 0; eva < NUM_STATS; eva++)
+                {
+                    pm->AwardEV(new_ev[eva], eva);
+                }
+
+                pm->AwardXP(new_xp - pm->GetExperience());
+
+                pm->SetNickname(mname);
+
+                std::string nmoves[MOVE_MEM] = { "" };
+                if (pugi::xml_node movblock = member.child("Moves"))
+                {
+                    auto mc = 0;
+                    for (pugi::xml_node xmove = movblock.child("Move"); xmove; xmove = xmove.next_sibling("Move"))
+                    {
+                        pm->SetMove("", mc);
+                        pm->SetMove(xmove.text().as_string(), mc);
+                        pm->SetPP(mc, xmove.attribute("pp").as_int());
+                        mc++;
+                    }
+                }
+                storedParty[pStoredPartySize] = pm;
+                pStoredPartySize++;
+            }
+        }
+
         /* Read all the Party Members in the file. */
         for (pugi::xml_node member = doc.child("PartyMember"); member; member = member.next_sibling("PartyMember"))
         {
-            
             if (member.attribute("id").value())
             {
                 PartyMember* pm = new PartyMember(this);

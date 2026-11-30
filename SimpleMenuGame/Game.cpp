@@ -1,7 +1,6 @@
 #include <math.h>
 #include "game.h"
 #include "battle.h"
-#include <cstring>
 
 std::string FULL_INTRO = std::string("This is a game that you control by typing one word at a time.") +
     "\nTyping a word that you see in all caps will advance the game," +
@@ -25,6 +24,7 @@ Game::Game()
     RawChoice = "";
     pMoney = 0;
     pPartySize = 0;
+    pStoredPartySize = 0;
     combatSys = new CombatSys(this);
     for (auto m = 0; m < PARTYSIZE; m++)
     {
@@ -205,9 +205,9 @@ bool Game::Setup()
     AddRoom(SAVES_ROOM, "This game has been saved!");
     AddRoom(PARTY_ROOM, "It's dangerous to go alone! Take a party.");
     AddRoom(STUFF_ROOM, "Is that bag feeling heavy?");
-    /* The game will take the player to the room in the save file and not display this."); */
+    /* The game will take the player to the room in the save file and not display this. */
     AddRoom(LOADG_ROOM, "Successfully loaded.");
-    AddRoom(PKBOX_ROOM, "The storage party is always here from you!");
+    AddRoom(PKBOX_ROOM, "The storage party is always here for you!");
     /* These default choices can be found in Game::ReadFile() from Files.cpp */
 
     /* Setup the initial player state. */
@@ -286,6 +286,7 @@ int Game::AddPartyMemberFull(PartyMember* member, int Hp)
                     "\% full (" << s << "\\" << MAX_PC_MON <<
                     ")! You will not be able to catch many more!" << std::endl;
             }
+            pStoredPartySize = s + 1;
             return s + PARTYSIZE;
         }
     }
@@ -635,9 +636,9 @@ int Game::PartySummary()
 
 int Game::BoxSummary()
 {
-    if (storedParty[0])
+    if (pStoredPartySize)
     {
-        for (auto p = 0; p < MAX_PC_MON; p++)
+        for (auto p = 0; p < pStoredPartySize; p++)
         {
             if (storedParty[p])
             {
@@ -645,5 +646,5 @@ int Game::BoxSummary()
             }
         }
     }
-    return pPartySize;
+    return pStoredPartySize;
 }

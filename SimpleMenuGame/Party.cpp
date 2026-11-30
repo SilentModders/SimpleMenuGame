@@ -300,8 +300,7 @@ bool PartyMember::Create(int basetype, int level)
 	{
 		iv[s] = random_int(1, MAX_IV);
 	}
-	Create(basetype, level, iv[HEALTH], iv[ATTACK_STAT], iv[DEFENSE], iv[SATTACK], iv[SDEFENSE], iv[SPEED]);
-	return true;
+	return Create(basetype, level, iv[HEALTH], iv[ATTACK_STAT], iv[DEFENSE], iv[SATTACK], iv[SDEFENSE], iv[SPEED]);
 }
 bool PartyMember::Create(int basetype, int level, int healthIV, int attackIV, int defenseIV, int spAttackIV, int spDefenseIV, int speedIV)
 {
@@ -321,9 +320,11 @@ bool PartyMember::Create(int basetype, int level, int healthIV, int attackIV, in
 	iv[SPEED] = speedIV;
 
 	CalcStats();
-	hitP = totalHP;
 
 	BuildMoveList(level);
+
+	/* Set PP and HP */
+	Heal();
 
 	return true;
 }
@@ -363,18 +364,7 @@ bool PartyMember::SetBaseType(int idx)
 		auto idx = 0;
 		for (auto&& item : mMap)
 		{
-			if (AddMove(item.first, item.second))
-			{
-				/*
-					The loop lists all moves.
-					idx mod 4 will get the right
-					move for this partymember
-					so the PP can be set.
-				// */
-				idx %= 4;
-				pp[idx] = myGame->GetCombatSys()->MovesByName(item.first)->GetPP();
-				idx++;
-			}
+			AddMove(item.first, item.second);
 		}
 		created = true;
 	}

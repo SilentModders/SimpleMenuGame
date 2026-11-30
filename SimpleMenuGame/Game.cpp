@@ -389,6 +389,7 @@ bool Game::FindGameVar(std::string key)
 
     if((key == "MONEY") ||
         (key == "PARTYSIZE") ||
+        (key == "AVAILABLEPARTY") ||
         (key == "ENGINE_V"))
     {
         return true;
@@ -414,6 +415,10 @@ std::string Game::LoadGameVar(std::string key, bool second)
     if(key == "PARTYSIZE")
     {
         return std::to_string(pPartySize);
+    }
+    if(key == "AVAILABLEPARTY")
+    {
+        return std::to_string(pPartySize + pStoredPartySize);
     }
     if(key == "ENGINE_V")
     {

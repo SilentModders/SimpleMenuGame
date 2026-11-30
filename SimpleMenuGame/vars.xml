@@ -4,7 +4,7 @@
 <banner>Poké Vars, v0.1b</banner>
 <!-- This file Tracks "Pokémon" (Gen 1) by Nintendo. -->
 <variables>
-<!-- The engine adds PARTYSIZE and MONEY to this list. -->
+<!-- The engine adds PARTYSIZE, MONEY, and more to this list. -->
 <!-- There is also an internal varible for each type name that prints them in color. -->
 	<variable name="Player">Ash</variable>
 	<variable name="Rival">Gary</variable>

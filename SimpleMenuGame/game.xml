@@ -140,7 +140,7 @@ $Oak$ has a LAB here. You can rest at HOME.</description>
 </location>
 <location name="Rt1Block">
 	<description>$Oak$: "Hey! Wait! Don't go out!
-It's unsafe! Wild pokémon can live in places like roads and fields!
+It's unsafe! Wild pokémon live outside of towns and cities!
 You need your own pokémon for your protection.
 I know! Here, come with me!"
 You need to GO with $Oak$!</description>
@@ -156,7 +156,7 @@ Oh, that's right, I told you to come! Just wait!
 Here, $Player$! There are 5 pokémon here!
 When I was young, I was a serious pokémon trainer!
 But now, in my old age, I only have these left.
-You can have one. Go on, choose!
+You can have one. Go on, choose!"
 $Rival$: "Hey! Gramps! What about me?"
 $Oak$: "Be patient, $Rival$. You can have one, too!"
 It's time to PICK your first pokémon!</description>
@@ -404,9 +404,10 @@ QUIT to end the game</description>
 	<return />
 </location>
 <location name="Summary">
-<!-- The engine populates PARTYSIZE and MONEY for us. -->
+<!-- The engine populates some of this for us. -->
+<!-- AVAILABLEPARTY is the total caught, adding the party with the PC. -->
 	<description>Name: $Player$
-Pokémon: $PARTYSIZE$
+Pokémon: $AVAILABLEPARTY$
 Money: $MONEY$
 Easter Eggs: $Easter$</description>
 	<return />

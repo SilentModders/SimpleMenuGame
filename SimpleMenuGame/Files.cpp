@@ -862,7 +862,7 @@ bool Game::LoadGame()
                 std::string mname = "";
                 if (member.child("Name"))
                 {
-                    std::string mname = member.child("name").text().as_string();
+                    mname = member.child("name").text().as_string();
                 }
 
                 int new_lv = 1;

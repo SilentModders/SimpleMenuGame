@@ -851,9 +851,9 @@ bool CombatSys::BattleTurn()
 
 			/* Convert choice to int. */
 			int sChoice = atoi(choice.c_str());
-			/* Words convert to a 0, and the only 1-6 are valid.*/
+			/* Words convert to a 0, and only 1-6 are valid.*/
 
-			if ((sChoice <= 0) || (sChoice > 6))
+			if ((sChoice <= 0) || (sChoice > PARTYSIZE))
 			{
 				return false;
 			}

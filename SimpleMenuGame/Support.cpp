@@ -1,5 +1,3 @@
-#include "support.h"
-
 #if defined _WIN32
 	#include <Windows.h>
 	#define sleep(x) Sleep(1000 * (x))

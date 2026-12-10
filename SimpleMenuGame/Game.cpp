@@ -25,6 +25,7 @@ Game::Game()
     pMoney = 0;
     pPartySize = 0;
     pStoredPartySize = 0;
+    selectedMember = 0;
     combatSys = new CombatSys(this);
     for (auto m = 0; m < PARTYSIZE; m++)
     {
@@ -204,10 +205,10 @@ bool Game::Setup()
     AddRoom(SUMRY_ROOM, "This game is running under the Simple Menu Game engine.", true);
     AddRoom(SAVES_ROOM, "This game has been saved!");
     AddRoom(PARTY_ROOM, "It's dangerous to go alone! Take a party.");
+    AddRoom(PKBOX_ROOM, "Sometimes change is good.");
     AddRoom(STUFF_ROOM, "Is that bag feeling heavy?");
     /* The game will take the player to the room in the save file and not display this. */
     AddRoom(LOADG_ROOM, "Successfully loaded.");
-    AddRoom(PKBOX_ROOM, "The storage party is always here for you!");
     /* These default choices can be found in Game::ReadFile() from Files.cpp */
 
     /* Setup the initial player state. */
@@ -379,6 +380,7 @@ void Game::ChooseRoom(std::string key)
 /* Check the existence of a game var. */
 bool Game::FindGameVar(std::string key)
 {
+    /* Every type name is a variable (to colorize them). */
     for (int t = 0; t < int(Types::NUM_TYPES); t++)
     {
         if (key == GetTypeName(Types(t)))
@@ -387,6 +389,7 @@ bool Game::FindGameVar(std::string key)
         }
     }
 
+    /* Variables for live game stats. */
     if((key == "MONEY") ||
         (key == "PARTYSIZE") ||
         (key == "AVAILABLEPARTY") ||
@@ -394,12 +397,14 @@ bool Game::FindGameVar(std::string key)
     {
         return true;
     }
+
     return Vars.find(key) != Vars.end();
 }
 
 /* Read a game var. */
 std::string Game::LoadGameVar(std::string key, bool second)
 {
+    /* Colorize Type Names */
     for (int t = 0; t < int(Types::NUM_TYPES); t++)
     {
         if (key == GetTypeName(Types(t)))
@@ -631,10 +636,20 @@ int Game::PartySummary()
 {
     if (pPartySize)
     {
-        for (auto p = 0; p < pPartySize; p++)
+        bool stay = true;
+        while (stay)
         {
-            party[p]->PrintSummary();
+            for (auto p = 0; p < PARTYSIZE; p++)
+            {
+                if (party[p])
+                {
+                    std::cout << p + 1 << ") ";
+                    party[p]->PrintSummary();
+                }
+            }
+            stay = ManageParty();
         }
+        selectedMember = 0;
     }
     return pPartySize;
 }
@@ -643,13 +658,20 @@ int Game::BoxSummary()
 {
     if (pStoredPartySize)
     {
-        for (auto p = 0; p < pStoredPartySize; p++)
+        bool stay = true;
+        while (stay)
         {
-            if (storedParty[p])
+            for (auto p = 0; p < MAX_PC_MON; p++)
             {
-                storedParty[p]->PrintSummary(true);
+                if (storedParty[p])
+                {
+                    std::cout << p + 1 << ") ";
+                    storedParty[p]->PrintSummary(true);
+                }
             }
+            stay = ManageParty(true);
         }
+        selectedMember = 0;
     }
     return pStoredPartySize;
 }

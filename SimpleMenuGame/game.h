@@ -175,6 +175,9 @@ private:
 	/* How many pokemon are stored? */
 	int pStoredPartySize;
 
+	/* For rearranging the party */
+	int selectedMember;
+
 	CombatSys* combatSys;
 
 	/* Stored pokemon */
@@ -223,4 +226,6 @@ private:
 	bool ReadFile(bool firstBoot = false);
 	bool ReadVarFile(std::string file);
 	bool ReadEncounterFile(std::string file);
+
+	bool ManageParty(bool boxes = false);
 };
